@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Container Trucking Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-speedometer2"></i> Admin Dashboard
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="bi bi-bell"></i> Alerts <span class="badge bg-danger">5</span></a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> Admin
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="index.html"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-dark text-white sidebar admin-sidebar">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-white active" href="#dashboard" data-section="dashboard">
+                                <i class="bi bi-house-door"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#orders" data-section="orders">
+                                <i class="bi bi-box-seam"></i> Order Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#dispatch" data-section="dispatch">
+                                <i class="bi bi-clipboard-check"></i> Smart Dispatch
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#drivers" data-section="drivers">
+                                <i class="bi bi-people"></i> Driver Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#fleet" data-section="fleet">
+                                <i class="bi bi-truck"></i> Fleet Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#finance" data-section="finance">
+                                <i class="bi bi-cash-stack"></i> Financial Reports
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#warehouse" data-section="warehouse">
+                                <i class="bi bi-building"></i> Warehouse System
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#analytics" data-section="analytics">
+                                <i class="bi bi-graph-up"></i> Analytics
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="#settings" data-section="settings">
+                                <i class="bi bi-gear"></i> System Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="content-section active">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Dashboard Overview</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <select class="form-select form-select-sm me-2">
+                                <option>Today</option>
+                                <option>This Week</option>
+                                <option>This Month</option>
+                            </select>
+                            <button type="button" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="row mb-4">
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card border-left-primary h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Orders (Today)</div>
+                                            <div class="h5 mb-0 font-weight-bold">28</div>
+                                            <small class="text-success">+12% from yesterday</small>
+                                        </div>
+                                        <div class="text-primary">
+                                            <i class="bi bi-box-seam fs-2"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card border-left-success h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Revenue (Today)</div>
+                                            <div class="h5 mb-0 font-weight-bold">$14,280</div>
+                                            <small class="text-success">+8% from yesterday</small>
+                                        </div>
+                                        <div class="text-success">
+                                            <i class="bi bi-currency-dollar fs-2"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card border-left-info h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Active Drivers</div>
+                                            <div class="h5 mb-0 font-weight-bold">42 / 85</div>
+                                            <small class="text-muted">Online drivers</small>
+                                        </div>
+                                        <div class="text-info">
+                                            <i class="bi bi-people fs-2"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-3">
+                            <div class="card border-left-warning h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Orders</div>
+                                            <div class="h5 mb-0 font-weight-bold">8</div>
+                                            <small class="text-danger">Needs attention</small>
+                                        </div>
+                                        <div class="text-warning">
+                                            <i class="bi bi-exclamation-triangle fs-2"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="row mb-4">
+                        <div class="col-lg-8 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="m-0 font-weight-bold">Order & Revenue Trends</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="trendsChart" height="100"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="m-0 font-weight-bold">Order Status Distribution</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="statusPieChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Map -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold"><i class="bi bi-geo-alt"></i> Live Fleet Tracking</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div style="height: 400px; background: #e9ecef;">
+                                <img src="https://maps.googleapis.com/maps/api/staticmap?center=Los+Angeles,CA&zoom=10&size=1200x400&key=DEMO" alt="Live Map" style="width: 100%; height: 400px; object-fit: cover;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="row">
+                        <div class="col-lg-6 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="m-0 font-weight-bold">Recent Orders</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Order ID</th>
+                                                    <th>Driver</th>
+                                                    <th>Status</th>
+                                                    <th>Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>#ORD-001</td>
+                                                    <td>John Smith</td>
+                                                    <td><span class="badge bg-success">In Transit</span></td>
+                                                    <td>$580</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>#ORD-002</td>
+                                                    <td>Mike Johnson</td>
+                                                    <td><span class="badge bg-warning">Assigned</span></td>
+                                                    <td>$520</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>#ORD-003</td>
+                                                    <td>-</td>
+                                                    <td><span class="badge bg-info">Pending</span></td>
+                                                    <td>$650</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="m-0 font-weight-bold">System Alerts</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                                        <strong><i class="bi bi-exclamation-triangle"></i> 8 pending orders</strong> need driver assignment
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                                        <strong><i class="bi bi-info-circle"></i> 3 drivers</strong> pending verification
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <strong><i class="bi bi-exclamation-circle"></i> Low inventory:</strong> Oil filter (5 units left)
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Section -->
+                <div id="orders" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Order Management</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <button type="button" class="btn btn-sm btn-primary me-2">
+                                <i class="bi bi-plus-circle"></i> New Order
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" placeholder="Search Order ID, Container...">
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select">
+                                        <option>All Status</option>
+                                        <option>Pending</option>
+                                        <option>Assigned</option>
+                                        <option>In Transit</option>
+                                        <option>Completed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select">
+                                        <option>All Locations</option>
+                                        <option>Port of LA</option>
+                                        <option>Port of Long Beach</option>
+                                        <option>Oakland</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <input type="date" class="form-control">
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Orders Table -->
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox"></th>
+                                            <th>Order ID</th>
+                                            <th>Container</th>
+                                            <th>Shipper</th>
+                                            <th>Pickup</th>
+                                            <th>Delivery</th>
+                                            <th>Driver</th>
+                                            <th>Status</th>
+                                            <th>Price</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminOrdersTable">
+                                        <!-- Will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <nav>
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart Dispatch Section -->
+                <div id="dispatch" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Smart Dispatch System</h1>
+                        <button class="btn btn-primary" onclick="runSmartDispatch()">
+                            <i class="bi bi-lightning"></i> Run Smart Dispatch
+                        </button>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-warning">
+                                    <h6 class="mb-0">Pending Orders (8)</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="list-group" id="pendingOrdersList">
+                                        <div class="list-group-item">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h6 class="mb-1">#ORD-2025-003</h6>
+                                                    <p class="mb-1 small">CMAU5432109</p>
+                                                    <small class="text-muted">Port of LA → Warehouse A (18 mi)</small>
+                                                </div>
+                                                <button class="btn btn-sm btn-primary" onclick="manualAssign('ORD-2025-003')">
+                                                    Assign
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="list-group-item">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h6 class="mb-1">#ORD-2025-004</h6>
+                                                    <p class="mb-1 small">HLCU9876543</p>
+                                                    <small class="text-muted">Oakland Rail → Factory B (25 mi)</small>
+                                                </div>
+                                                <button class="btn btn-sm btn-primary" onclick="manualAssign('ORD-2025-004')">
+                                                    Assign
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">Available Drivers (42)</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Driver</th>
+                                                    <th>Location</th>
+                                                    <th>Rating</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>John Smith</td>
+                                                    <td>Downtown LA</td>
+                                                    <td>⭐ 4.9</td>
+                                                    <td><span class="badge bg-success">Available</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Mike Johnson</td>
+                                                    <td>Long Beach</td>
+                                                    <td>⭐ 4.8</td>
+                                                    <td><span class="badge bg-success">Available</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Sarah Williams</td>
+                                                    <td>Oakland</td>
+                                                    <td>⭐ 5.0</td>
+                                                    <td><span class="badge bg-success">Available</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Smart Dispatch Algorithm Settings -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Dispatch Algorithm Settings</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-label">Distance Weight</label>
+                                    <input type="range" class="form-range" min="0" max="100" value="40">
+                                    <small class="text-muted">40% - Prioritize nearest driver</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Rating Weight</label>
+                                    <input type="range" class="form-range" min="0" max="100" value="30">
+                                    <small class="text-muted">30% - Prioritize higher-rated drivers</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Completion Rate Weight</label>
+                                    <input type="range" class="form-range" min="0" max="100" value="30">
+                                    <small class="text-muted">30% - Prioritize reliable drivers</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drivers Section -->
+                <div id="drivers" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Driver Management</h1>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h3>85</h3>
+                                    <p class="mb-0 text-muted">Total Drivers</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h3 class="text-success">42</h3>
+                                    <p class="mb-0 text-muted">Online Now</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h3 class="text-warning">3</h3>
+                                    <p class="mb-0 text-muted">Pending Approval</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h3>4.8</h3>
+                                    <p class="mb-0 text-muted">Avg Rating</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Approvals -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-warning">
+                            <h6 class="mb-0">Pending Driver Approvals (3)</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>License</th>
+                                            <th>Vehicle</th>
+                                            <th>Documents</th>
+                                            <th>Applied</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Robert Brown</td>
+                                            <td>CA-DL-9876543</td>
+                                            <td>40ft Truck</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewDocuments()">
+                                                    <i class="bi bi-file-earmark"></i> View
+                                                </button>
+                                            </td>
+                                            <td>Jan 14, 2025</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-success me-1" onclick="approveDriver()">
+                                                    <i class="bi bi-check"></i> Approve
+                                                </button>
+                                                <button class="btn btn-sm btn-danger" onclick="rejectDriver()">
+                                                    <i class="bi bi-x"></i> Reject
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All Drivers -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">All Drivers</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Status</th>
+                                            <th>Rating</th>
+                                            <th>Total Orders</th>
+                                            <th>On-Time Rate</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="driversTable">
+                                        <!-- Will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fleet Management Section -->
+                <div id="fleet" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Fleet Management</h1>
+                        <button class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-circle"></i> Add Vehicle
+                        </button>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3>85</h3>
+                                    <p class="mb-0 text-muted">Total Vehicles</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3 class="text-success">78</h3>
+                                    <p class="mb-0 text-muted">Active</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3 class="text-warning">5</h3>
+                                    <p class="mb-0 text-muted">In Maintenance</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3 class="text-danger">2</h3>
+                                    <p class="mb-0 text-muted">Expired Insurance</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Vehicle ID</th>
+                                            <th>Plate Number</th>
+                                            <th>Driver</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                            <th>Insurance Expiry</th>
+                                            <th>Last Maintenance</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fleetTable">
+                                        <!-- Will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finance Section -->
+                <div id="finance" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Financial Reports</h1>
+                        <button class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-download"></i> Export Report
+                        </button>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Today</h6>
+                                    <h3>$14,280</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">This Week</h6>
+                                    <h3>$89,650</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">This Month</h6>
+                                    <h3>$324,580</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Year to Date</h6>
+                                    <h3>$2.4M</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">Revenue Breakdown</h6>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueChart" height="100"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Recent Transactions</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Order ID</th>
+                                            <th>Shipper</th>
+                                            <th>Driver</th>
+                                            <th>Amount</th>
+                                            <th>Platform Fee</th>
+                                            <th>Net Revenue</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactionsTable">
+                                        <!-- Will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warehouse Section -->
+                <div id="warehouse" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Warehouse - Parts Inventory</h1>
+                        <button class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-circle"></i> Add Part
+                        </button>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h4>324</h4>
+                                    <p class="mb-0 text-muted">Total SKUs</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h4 class="text-success">$185,420</h4>
+                                    <p class="mb-0 text-muted">Inventory Value</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h4 class="text-danger">12</h4>
+                                    <p class="mb-0 text-muted">Low Stock Alerts</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Alert -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-danger text-white">
+                            <h6 class="mb-0">Low Stock Alerts</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Part Number</th>
+                                            <th>Description</th>
+                                            <th>Current Stock</th>
+                                            <th>Min Stock</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>OIL-001</td>
+                                            <td>Oil Filter</td>
+                                            <td class="text-danger">5</td>
+                                            <td>20</td>
+                                            <td><button class="btn btn-sm btn-primary">Reorder</button></td>
+                                        </tr>
+                                        <tr>
+                                            <td>TIRE-40</td>
+                                            <td>40ft Truck Tire</td>
+                                            <td class="text-danger">3</td>
+                                            <td>10</td>
+                                            <td><button class="btn btn-sm btn-primary">Reorder</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory List -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">All Parts</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Part #</th>
+                                            <th>Description</th>
+                                            <th>Category</th>
+                                            <th>Stock</th>
+                                            <th>Unit Price</th>
+                                            <th>Total Value</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inventoryTable">
+                                        <!-- Will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div id="analytics" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Analytics & Insights</h1>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Top Performing Drivers</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="topDriversChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Popular Routes</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="routesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Performance Metrics</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <h3 class="text-success">96%</h3>
+                                    <p>On-Time Delivery Rate</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <h3 class="text-primary">4.8</h3>
+                                    <p>Average Customer Rating</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <h3 class="text-info">32 min</h3>
+                                    <p>Average Response Time</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <h3 class="text-warning">92%</h3>
+                                    <p>Driver Utilization Rate</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">System Settings</h1>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Pricing Rules</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label class="form-label">Base Rate (per mile)</label>
+                                            <input type="number" class="form-control" value="2.50">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Minimum Charge</label>
+                                            <input type="number" class="form-control" value="150">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Platform Fee (%)</label>
+                                            <input type="number" class="form-control" value="15">
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Notification Settings</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="emailNotif" checked>
+                                        <label class="form-check-label" for="emailNotif">Email Notifications</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="smsNotif">
+                                        <label class="form-check-label" for="smsNotif">SMS Notifications</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="pushNotif" checked>
+                                        <label class="form-check-label" for="pushNotif">Push Notifications</label>
+                                    </div>
+                                    <button type="button" class="btn btn-primary mt-3">Save Settings</button>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">User Management</h6>
+                                </div>
+                                <div class="card-body">
+                                    <button class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                        <i class="bi bi-people"></i> Manage Admin Users
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm w-100">
+                                        <i class="bi bi-shield-lock"></i> Role Permissions
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

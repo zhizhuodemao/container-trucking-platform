@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .order-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .order-card.status-confirmed {
+            border-left-color: #0dcaf0;
+        }
+
+        .order-card.status-in_progress {
+            border-left-color: #ffc107;
+        }
+
+        .order-card.status-completed {
+            border-left-color: #198754;
+        }
+
+        .order-card.status-cancelled {
+            border-left-color: #dc3545;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-number {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .customer-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .container-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .container-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            margin-bottom: 24px;
+        }
+
+        .status-filter {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #dee2e6;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-chip:hover {
+            border-color: #0d6efd;
+            background: #f8f9fa;
+        }
+
+        .filter-chip.active {
+            background: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .modal-body-section {
+            margin-bottom: 24px;
+        }
+
+        .modal-body-section h6 {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #212529;
+        }
+
+        .info-row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            flex: 0 0 150px;
+            font-weight: 500;
+            color: #6c757d;
+        }
+
+        .info-value {
+            flex: 1;
+            color: #212529;
+        }
+
+        .timeline-item-modal {
+            position: relative;
+            padding-left: 30px;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item-modal:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item-modal::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+
+        .timeline-item-modal:last-child::before {
+            display: none;
+        }
+
+        .timeline-marker-modal {
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #0d6efd;
+        }
+
+        .timeline-content-modal {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="sidebar-logo-text">Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="orders.html" class="menu-item active">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">Orders</span>
+                </a>
+                <a href="containers.html" class="menu-item">
+                    <i class="bi bi-box-seam"></i>
+                    <span class="menu-item-text">Containers</span>
+                </a>
+                <a href="ports.html" class="menu-item">
+                    <i class="bi bi-anchor"></i>
+                    <span class="menu-item-text">Ports</span>
+                </a>
+                <a href="drivers.html" class="menu-item">
+                    <i class="bi bi-truck"></i>
+                    <span class="menu-item-text">Drivers</span>
+                </a>
+                <a href="email-center.html" class="menu-item">
+                    <i class="bi bi-envelope"></i>
+                    <span class="menu-item-text">Email Center</span>
+                </a>
+                <a href="pricing.html" class="menu-item">
+                    <i class="bi bi-receipt"></i>
+                    <span class="menu-item-text">Pricing</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="capacity.html" class="menu-item">
+                    <i class="bi bi-sliders"></i>
+                    <span class="menu-item-text">Capacity</span>
+                </a>
+                <a href="users.html" class="menu-item">
+                    <i class="bi bi-people"></i>
+                    <span class="menu-item-text">Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="menu-item-text">Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h5 class="mb-0"><i class="bi bi-cart"></i> Order Management</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-bell" style="cursor: pointer; font-size: 1.2rem; color: #6c757d;"></i>
+                    <img id="userAvatar" src="" alt="User" class="avatar">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-primary">
+                            <div class="stats-card-title">Total Orders</div>
+                            <div class="stats-card-value" id="totalOrders">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-info">
+                            <div class="stats-card-title">Confirmed</div>
+                            <div class="stats-card-value" id="confirmedOrders">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-warning">
+                            <div class="stats-card-title">In Progress</div>
+                            <div class="stats-card-value" id="inProgressOrders">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-success">
+                            <div class="stats-card-title">Completed</div>
+                            <div class="stats-card-value" id="completedOrders">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="row align-items-end">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Search Orders</label>
+                            <input type="text" id="searchInput" class="form-control"
+                                   placeholder="Search by order number, customer, or vessel..."
+                                   onkeyup="filterOrders()">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Filter by Status</label>
+                            <div class="status-filter" id="statusFilter">
+                                <!-- Dynamic chips -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders List -->
+                <div id="ordersList">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div class="modal fade" id="orderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalOrderNumber">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- Dynamic content -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="updateStatusBtn">Update Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['admin', 'dispatcher']);
+        let allOrders = [];
+        let filteredOrders = [];
+        let selectedStatus = 'all';
+        let currentOrderModal = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('userAvatar').src = currentUser.avatar;
+            allOrders = dataFilter.filterOrders(mockData.orders, currentUser);
+            filteredOrders = [...allOrders];
+
+            loadStatusFilter();
+            displayOrders();
+            updateStatistics();
+        }
+
+        function loadStatusFilter() {
+            const statusFilter = document.getElementById('statusFilter');
+            const statuses = [
+                { value: 'all', label: 'All', icon: 'grid' },
+                { value: 'pending', label: 'Pending', icon: 'clock' },
+                { value: 'confirmed', label: 'Confirmed', icon: 'check-circle' },
+                { value: 'in_progress', label: 'In Progress', icon: 'truck' },
+                { value: 'completed', label: 'Completed', icon: 'check-all' },
+                { value: 'cancelled', label: 'Cancelled', icon: 'x-circle' }
+            ];
+
+            statusFilter.innerHTML = statuses.map(s => `
+                <span class="filter-chip ${s.value === 'all' ? 'active' : ''}"
+                      onclick="filterByStatus('${s.value}')">
+                    <i class="bi bi-${s.icon}"></i> ${s.label}
+                </span>
+            `).join('');
+        }
+
+        function filterByStatus(status) {
+            selectedStatus = status;
+            document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+            event.target.closest('.filter-chip').classList.add('active');
+            filterOrders();
+        }
+
+        function filterOrders() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            filteredOrders = allOrders.filter(order => {
+                const customer = dataQuery.getUserById(order.customerId);
+                const matchesSearch = !searchTerm ||
+                    order.orderNumber.toLowerCase().includes(searchTerm) ||
+                    order.vesselName.toLowerCase().includes(searchTerm) ||
+                    customer.name.toLowerCase().includes(searchTerm);
+                const matchesStatus = selectedStatus === 'all' || order.status === selectedStatus;
+                return matchesSearch && matchesStatus;
+            });
+            displayOrders();
+        }
+
+        function displayOrders() {
+            const ordersList = document.getElementById('ordersList');
+
+            if (filteredOrders.length === 0) {
+                ordersList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No orders found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            ordersList.innerHTML = filteredOrders.map(order => {
+                const customer = dataQuery.getUserById(order.customerId);
+                const port = dataQuery.getPortById(order.portId);
+                const city = dataQuery.getCityById(order.cityId);
+                const containers = dataQuery.getContainersByOrderId(order.id);
+                const statusInfo = mockData.orderStatuses[order.status];
+
+                return `
+                    <div class="order-card status-${order.status}" onclick="showOrderDetail('${order.id}')">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-number">${order.orderNumber}</div>
+                                <div class="customer-info">
+                                    <i class="bi bi-person"></i>
+                                    ${customer.name}
+                                </div>
+                            </div>
+                            <span class="badge" style="background-color: ${statusInfo.color};">
+                                <i class="bi bi-${getBootstrapIcon(statusInfo.icon)}"></i>
+                                ${statusInfo.label}
+                            </span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Vessel</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-water"></i> ${order.vesselName}
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Port</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-anchor"></i> ${port.name}
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">City</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-geo-alt"></i> ${city.name}
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">ETA</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar"></i> ${formatter.formatDate(order.eta)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted">Delivery Address</small>
+                                <div class="fw-medium">${order.deliveryAddress}</div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Amount</small>
+                                <div class="fw-medium text-success">
+                                    ${formatter.formatCurrency(order.totalAmount)}
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Created</small>
+                                <div class="fw-medium">${formatter.formatDate(order.createdAt)}</div>
+                            </div>
+                        </div>
+
+                        <div class="container-list">
+                            ${containers.map(c => {
+                                const containerStatus = mockData.containerStatuses[c.status];
+                                return `
+                                    <div class="container-badge">
+                                        <i class="bi bi-box-seam"></i>
+                                        ${c.id}
+                                        <span class="badge" style="background-color: ${containerStatus.color}; font-size: 0.7rem;">
+                                            ${containerStatus.label}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${order.notes ? `
+                            <div class="alert alert-info mt-3 mb-0">
+                                <strong>Notes:</strong> ${order.notes}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStatistics() {
+            document.getElementById('totalOrders').textContent = allOrders.length;
+            document.getElementById('confirmedOrders').textContent =
+                allOrders.filter(o => o.status === 'confirmed').length;
+            document.getElementById('inProgressOrders').textContent =
+                allOrders.filter(o => o.status === 'in_progress').length;
+            document.getElementById('completedOrders').textContent =
+                allOrders.filter(o => o.status === 'completed').length;
+        }
+
+        function showOrderDetail(orderId) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            currentOrderModal = order;
+            const customer = dataQuery.getUserById(order.customerId);
+            const port = dataQuery.getPortById(order.portId);
+            const city = dataQuery.getCityById(order.cityId);
+            const containers = dataQuery.getContainersByOrderId(order.id);
+            // Get warehouse from first container if available
+            const warehouse = containers.length > 0 ? dataQuery.getWarehouseById(containers[0].destinationWarehouseId) : null;
+            const statusInfo = mockData.orderStatuses[order.status];
+
+            document.getElementById('modalOrderNumber').textContent = order.orderNumber;
+
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="modal-body-section">
+                    <h6><i class="bi bi-info-circle"></i> Order Information</h6>
+                    <div class="info-row">
+                        <div class="info-label">Order Number</div>
+                        <div class="info-value">${order.orderNumber}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Status</div>
+                        <div class="info-value">
+                            <span class="badge" style="background-color: ${statusInfo.color};">
+                                ${statusInfo.label}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Customer</div>
+                        <div class="info-value">${customer.name} (${customer.email})</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Total Amount</div>
+                        <div class="info-value text-success fw-bold">${formatter.formatCurrency(order.totalAmount)}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Created At</div>
+                        <div class="info-value">${formatter.formatDate(order.createdAt)}</div>
+                    </div>
+                </div>
+
+                <div class="modal-body-section">
+                    <h6><i class="bi bi-water"></i> Shipping Information</h6>
+                    <div class="info-row">
+                        <div class="info-label">Vessel Name</div>
+                        <div class="info-value">${order.vesselName}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Port</div>
+                        <div class="info-value">${port.name}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">City</div>
+                        <div class="info-value">${city.name}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">ETA</div>
+                        <div class="info-value">${formatter.formatDate(order.eta)}</div>
+                    </div>
+                    ${warehouse ? `
+                        <div class="info-row">
+                            <div class="info-label">Destination Warehouse</div>
+                            <div class="info-value">${warehouse.name}</div>
+                        </div>
+                    ` : ''}
+                    <div class="info-row">
+                        <div class="info-label">Delivery Address</div>
+                        <div class="info-value">${order.deliveryAddress}</div>
+                    </div>
+                </div>
+
+                <div class="modal-body-section">
+                    <h6><i class="bi bi-box-seam"></i> Containers (${containers.length})</h6>
+                    ${containers.map(c => {
+                        const containerStatus = mockData.containerStatuses[c.status];
+                        return `
+                            <div class="info-row">
+                                <div class="info-label">${c.id}</div>
+                                <div class="info-value">
+                                    <span class="badge" style="background-color: ${containerStatus.color};">
+                                        ${containerStatus.label}
+                                    </span>
+                                    <span class="text-muted ms-2">${c.currentLocation}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                ${order.notes ? `
+                    <div class="modal-body-section">
+                        <h6><i class="bi bi-sticky"></i> Notes</h6>
+                        <div class="alert alert-info mb-0">${order.notes}</div>
+                    </div>
+                ` : ''}
+            `;
+
+            const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+            modal.show();
+        }
+
+        function getBootstrapIcon(materialIcon) {
+            const iconMap = {
+                'pending': 'clock',
+                'pending_approval': 'clock-history',
+                'confirmed': 'check-circle',
+                'in_progress': 'truck',
+                'completed': 'check-all',
+                'cancelled': 'x-circle'
+            };
+            return iconMap[materialIcon] || 'circle';
+        }
+
+        document.getElementById('updateStatusBtn').addEventListener('click', function() {
+            if (!currentOrderModal) return;
+
+            const statusOptions = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled'];
+            const currentIndex = statusOptions.indexOf(currentOrderModal.status);
+
+            if (currentIndex < statusOptions.length - 1 && currentOrderModal.status !== 'cancelled') {
+                const newStatus = statusOptions[currentIndex + 1];
+                currentOrderModal.status = newStatus;
+
+                notification.showToast(`Order status updated to ${mockData.orderStatuses[newStatus].label}`, 'success');
+
+                bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+                displayOrders();
+                updateStatistics();
+            } else {
+                notification.showToast('Order is already at final status', 'info');
+            }
+        });
+    </script>
+</body>
+</html>

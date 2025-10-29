@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Container Logistics Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+        }
+
+        .login-left {
+            flex: 1;
+            padding: 50px 40px;
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-left h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .login-left p {
+            font-size: 1rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .login-right {
+            flex: 1;
+            padding: 50px 40px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header i {
+            font-size: 48px;
+            color: #0d6efd;
+            margin-bottom: 16px;
+        }
+
+        .login-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            color: #6c757d;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            padding: 12px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+        }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .demo-accounts {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .demo-accounts h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 16px;
+        }
+
+        .demo-account-btn {
+            display: block;
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .demo-account-btn:hover {
+            background: #e9ecef;
+            border-color: #0d6efd;
+        }
+
+        .demo-account-btn strong {
+            color: #0d6efd;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .login-left,
+            .login-right {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <h2><i class="bi bi-truck"></i> Container Logistics Platform</h2>
+            <p>Comprehensive management system for container logistics operations. Track containers, manage orders, dispatch drivers, and monitor warehouse operations all in one place.</p>
+            <p class="mt-4"><strong>Admin & Dispatcher Portal</strong></p>
+            <p>Access full system management capabilities with role-based permissions.</p>
+        </div>
+
+        <div class="login-right">
+            <div class="login-header">
+                <a href="../index.html" style="position: absolute; top: 20px; right: 20px; color: #6c757d; text-decoration: none; font-size: 0.9rem;">
+                    <i class="bi bi-arrow-left"></i> Back to Home
+                </a>
+                <i class="bi bi-speedometer2"></i>
+                <h3>Admin & Dispatcher Login</h3>
+                <p class="text-muted">Sign in to access the system</p>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </button>
+            </form>
+
+            <div class="demo-accounts">
+                <h5>Quick Login (Demo Accounts)</h5>
+                <button class="demo-account-btn" onclick="fillLogin('admin', 'admin123')">
+                    <strong>Administrator</strong> - Full system access
+                </button>
+                <button class="demo-account-btn" onclick="fillLogin('dispatcher_ny', 'disp123')">
+                    <strong>Dispatcher (NY)</strong> - New York operations
+                </button>
+                <button class="demo-account-btn" onclick="fillLogin('dispatcher_la', 'disp123')">
+                    <strong>Dispatcher (LA)</strong> - Los Angeles operations
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../shared/data/mockData.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script>
+        function fillLogin(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        }
+
+        function showAlert(message, type = 'danger') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const result = auth.login(username, password);
+
+            if (result.success) {
+                const user = result.user;
+
+                if (user.role !== 'admin' && user.role !== 'dispatcher') {
+                    showAlert('Unauthorized access. This portal is for admin and dispatcher accounts only.');
+                    auth.logout();
+                    return;
+                }
+
+                showAlert('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'pages/dashboard.html';
+                }, 1000);
+            } else {
+                showAlert(result.message);
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

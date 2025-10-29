@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks - Driver App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+        }
+
+        .mobile-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-header {
+            background: linear-gradient(135deg, #212529 0%, #495057 100%);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.15);
+        }
+
+        .driver-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .driver-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.2);
+        }
+
+        .driver-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .driver-stats {
+            font-size: 0.875rem;
+            opacity: 0.95;
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .filter-tab.active {
+            background: white;
+            color: #212529;
+        }
+
+        .mobile-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .task-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            border-left: 4px solid #212529;
+            transition: all 0.2s ease;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+
+        .task-card.high-priority {
+            border-left-color: #dc3545;
+        }
+
+        .task-card.medium-priority {
+            border-left-color: #ffc107;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .task-type {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .task-type i {
+            font-size: 1.5rem;
+            color: #212529;
+        }
+
+        .task-priority {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #dc3545;
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: #ffc107;
+        }
+
+        .priority-low {
+            background: #d1e7dd;
+            color: #198754;
+        }
+
+        .task-container {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .container-id {
+            font-weight: 600;
+            color: #212529;
+            font-size: 1rem;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .location-item i {
+            color: #212529;
+            font-size: 1.5rem;
+        }
+
+        .location-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+
+        .location-address {
+            font-weight: 500;
+            color: #212529;
+        }
+
+        .task-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .info-item i {
+            font-size: 1rem;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn-task {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.875rem;
+        }
+
+        .btn-task-primary {
+            background: #212529;
+            color: white;
+        }
+
+        .btn-task-primary:hover {
+            background: #495057;
+            transform: translateY(-1px);
+        }
+
+        .btn-task-outline {
+            background: white;
+            color: #212529;
+            border: 2px solid #212529;
+        }
+
+        .btn-task-outline:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-task:active {
+            transform: scale(0.98);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #dee2e6;
+            margin-bottom: 16px;
+        }
+
+        .empty-state p {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+
+        .mobile-bottom-nav {
+            background: white;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            color: #6c757d;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: #212529;
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+        }
+
+        .nav-item .label {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .task-completed-badge {
+            text-align: center;
+            padding: 12px;
+            background: #d1e7dd;
+            border-radius: 8px;
+            color: #198754;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="mobile-header">
+            <div class="driver-info">
+                <img id="driverAvatar" src="" alt="Driver" class="driver-avatar">
+                <div>
+                    <div class="driver-name" id="driverName"></div>
+                    <div class="driver-stats">
+                        <div class="stat-item">
+                            <i class="bi bi-truck"></i>
+                            <span id="truckNumber"></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-star-fill"></i>
+                            <span id="driverRating"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterTasks('all')">
+                    All (<span id="countAll">0</span>)
+                </button>
+                <button class="filter-tab" onclick="filterTasks('pending')">
+                    Pending (<span id="countPending">0</span>)
+                </button>
+                <button class="filter-tab" onclick="filterTasks('in_progress')">
+                    In Progress (<span id="countInProgress">0</span>)
+                </button>
+                <button class="filter-tab" onclick="filterTasks('completed')">
+                    Completed (<span id="countCompleted">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <div class="mobile-body" id="tasksList">
+            <!-- Dynamic content -->
+        </div>
+
+        <div class="mobile-bottom-nav">
+            <a href="tasks.html" class="nav-item active">
+                <i class="bi bi-list-task"></i>
+                <span class="label">Tasks</span>
+            </a>
+            <a href="navigate.html" class="nav-item">
+                <i class="bi bi-compass"></i>
+                <span class="label">Navigate</span>
+            </a>
+            <a href="alerts.html" class="nav-item">
+                <i class="bi bi-bell"></i>
+                <span class="label">Alerts</span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <i class="bi bi-person-circle"></i>
+                <span class="label">Profile</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['driver']);
+        let allTasks = [];
+        let filteredTasks = [];
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            // Display driver info
+            document.getElementById('driverName').textContent = currentUser.name;
+            document.getElementById('driverAvatar').src = currentUser.avatar;
+            document.getElementById('truckNumber').textContent = currentUser.truckNumber;
+            document.getElementById('driverRating').textContent = currentUser.rating;
+
+            // Get driver tasks
+            allTasks = dataFilter.filterTasks(mockData.driverTasks, currentUser);
+            filteredTasks = [...allTasks];
+
+            // Update counts
+            updateCounts();
+
+            // Display tasks
+            displayTasks();
+        }
+
+        function updateCounts() {
+            document.getElementById('countAll').textContent = allTasks.length;
+            document.getElementById('countPending').textContent =
+                allTasks.filter(t => t.status === 'pending').length;
+            document.getElementById('countInProgress').textContent =
+                allTasks.filter(t => t.status === 'in_progress').length;
+            document.getElementById('countCompleted').textContent =
+                allTasks.filter(t => t.status === 'completed').length;
+        }
+
+        function filterTasks(status) {
+            currentFilter = status;
+
+            // Update tab styles
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter tasks
+            if (status === 'all') {
+                filteredTasks = [...allTasks];
+            } else {
+                filteredTasks = allTasks.filter(t => t.status === status);
+            }
+
+            displayTasks();
+        }
+
+        function displayTasks() {
+            const container = document.getElementById('tasksList');
+
+            if (filteredTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No tasks found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredTasks.map(task => {
+                const container = dataQuery.getContainerById(task.containerId);
+                const order = dataQuery.getOrderById(task.orderId);
+
+                const typeIcons = {
+                    'pickup': 'box-arrow-down',
+                    'delivery': 'truck',
+                    'return': 'arrow-return-left'
+                };
+
+                const typeLabels = {
+                    'pickup': 'Pickup',
+                    'delivery': 'Delivery',
+                    'return': 'Return'
+                };
+
+                const priorityClass = `priority-${task.priority}`;
+                const cardClass = task.priority === 'high' ? 'high-priority' : task.priority === 'medium' ? 'medium-priority' : '';
+
+                return `
+                    <div class="task-card ${cardClass}">
+                        <div class="task-header">
+                            <div class="task-type">
+                                <i class="bi bi-${typeIcons[task.type]}"></i>
+                                ${typeLabels[task.type]}
+                            </div>
+                            <div class="task-priority ${priorityClass}">
+                                ${task.priority === 'high' ? 'HIGH' : task.priority === 'medium' ? 'MED' : 'LOW'}
+                            </div>
+                        </div>
+
+                        <div class="task-container">
+                            <div>
+                                <div class="location-label">Container ID</div>
+                                <div class="container-id">${task.containerId}</div>
+                            </div>
+                            <span class="badge" style="background-color: ${mockData.containerStatuses[container.status].color}; font-size: 0.7rem;">
+                                ${mockData.containerStatuses[container.status].label}
+                            </span>
+                        </div>
+
+                        <div class="location-item">
+                            <i class="bi bi-geo"></i>
+                            <div>
+                                <div class="location-label">From</div>
+                                <div class="location-address">${task.fromLocation}</div>
+                            </div>
+                        </div>
+
+                        <div class="location-item">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <div>
+                                <div class="location-label">To</div>
+                                <div class="location-address">${task.toLocation}</div>
+                            </div>
+                        </div>
+
+                        <div class="task-info">
+                            <div class="info-item">
+                                <i class="bi bi-calendar"></i>
+                                ${formatter.formatDate(task.scheduledTime)}
+                            </div>
+                            <div class="info-item">
+                                <i class="bi bi-rulers"></i>
+                                ${task.distance} km
+                            </div>
+                            ${task.estimatedArrival ? `
+                                <div class="info-item">
+                                    <i class="bi bi-clock"></i>
+                                    ETA ${formatter.formatDate(task.estimatedArrival, 'time')}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        ${task.notes ? `
+                            <div class="alert alert-warning mt-3 mb-0" style="padding: 10px; font-size: 0.875rem;">
+                                <strong><i class="bi bi-exclamation-triangle"></i> Note:</strong> ${task.notes}
+                            </div>
+                        ` : ''}
+
+                        ${task.status === 'pending' ? `
+                            <div class="task-actions">
+                                <button class="btn-task btn-task-primary" onclick="startTask('${task.id}')">
+                                    <i class="bi bi-play-fill"></i>
+                                    Start Task
+                                </button>
+                                <button class="btn-task btn-task-outline" onclick="viewDetails('${task.id}')">
+                                    <i class="bi bi-info-circle"></i>
+                                    Details
+                                </button>
+                            </div>
+                        ` : task.status === 'in_progress' ? `
+                            <div class="task-actions">
+                                <button class="btn-task btn-task-primary" onclick="completeTask('${task.id}')">
+                                    <i class="bi bi-check-lg"></i>
+                                    Complete
+                                </button>
+                                <button class="btn-task btn-task-outline" onclick="navigateToDestination('${task.id}')">
+                                    <i class="bi bi-compass"></i>
+                                    Navigate
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="task-completed-badge">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Task Completed
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startTask(taskId) {
+            notification.showToast('Task started', 'success');
+            const task = allTasks.find(t => t.id === taskId);
+            task.status = 'in_progress';
+            task.startedAt = new Date().toISOString();
+            updateCounts();
+            displayTasks();
+        }
+
+        function completeTask(taskId) {
+            if (confirm('Complete this task?')) {
+                notification.showToast('Task completed', 'success');
+                const task = allTasks.find(t => t.id === taskId);
+                task.status = 'completed';
+                task.completedAt = new Date().toISOString();
+                updateCounts();
+                displayTasks();
+            }
+        }
+
+        function viewDetails(taskId) {
+            notification.showToast('View task details', 'info');
+        }
+
+        function navigateToDestination(taskId) {
+            notification.showToast('Starting navigation...', 'info');
+        }
+    </script>
+</body>
+</html>

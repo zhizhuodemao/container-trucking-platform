@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Container Tracking - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .container-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .container-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .container-card.exception {
+            border-left-color: #dc3545;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #dee2e6;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .filter-chip:hover {
+            border-color: #0d6efd;
+            background: #f8f9fa;
+        }
+
+        .filter-chip.active {
+            background: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+
+        .timeline-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .timeline-modal.active {
+            display: flex;
+        }
+
+        .timeline-content {
+            background: white;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .timeline-header {
+            padding: 20px 24px;
+            background: #0d6efd;
+            color: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeline-body {
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="sidebar-logo-text">Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">Orders</span>
+                </a>
+                <a href="containers.html" class="menu-item active">
+                    <i class="bi bi-box-seam"></i>
+                    <span class="menu-item-text">Containers</span>
+                </a>
+                <a href="ports.html" class="menu-item">
+                    <i class="bi bi-anchor"></i>
+                    <span class="menu-item-text">Ports</span>
+                </a>
+                <a href="drivers.html" class="menu-item">
+                    <i class="bi bi-truck"></i>
+                    <span class="menu-item-text">Drivers</span>
+                </a>
+                <a href="email-center.html" class="menu-item">
+                    <i class="bi bi-envelope"></i>
+                    <span class="menu-item-text">Email Center</span>
+                </a>
+                <a href="pricing.html" class="menu-item">
+                    <i class="bi bi-receipt"></i>
+                    <span class="menu-item-text">Pricing</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="capacity.html" class="menu-item">
+                    <i class="bi bi-sliders"></i>
+                    <span class="menu-item-text">Capacity</span>
+                </a>
+                <a href="users.html" class="menu-item">
+                    <i class="bi bi-people"></i>
+                    <span class="menu-item-text">Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="menu-item-text">Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Container Tracking</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-bell" style="cursor: pointer; font-size: 1.2rem; color: #6c757d;"></i>
+                    <img id="userAvatar" src="" alt="User" class="avatar">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <!-- Filter Section -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-end">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Search Container</label>
+                                <input type="text" id="searchInput" class="form-control"
+                                       placeholder="Enter container ID..." onkeyup="filterContainers()">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Filter by Status</label>
+                                <div id="statusFilter">
+                                    <!-- Dynamic chips -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-primary">
+                            <div class="stats-card-title">Total Containers</div>
+                            <div class="stats-card-value" id="totalContainers">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-success">
+                            <div class="stats-card-title">In Transit</div>
+                            <div class="stats-card-value" id="inTransitCount">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-warning">
+                            <div class="stats-card-title">At Warehouse</div>
+                            <div class="stats-card-value" id="atWarehouseCount">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-danger">
+                            <div class="stats-card-title">Exceptions</div>
+                            <div class="stats-card-value" id="exceptionCount">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Container List -->
+                <div id="containersList">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Timeline Modal -->
+    <div class="timeline-modal" id="timelineModal" onclick="if(event.target===this) closeTimeline()">
+        <div class="timeline-content">
+            <div class="timeline-header">
+                <div>
+                    <h4 id="modalContainerId" class="mb-0">Container Timeline</h4>
+                    <p id="modalContainerStatus" class="mb-0 opacity-75"></p>
+                </div>
+                <i class="bi bi-x-lg" style="cursor: pointer; font-size: 1.5rem;" onclick="closeTimeline()"></i>
+            </div>
+            <div class="timeline-body">
+                <div class="timeline" id="timelineContent">
+                    <!-- Dynamic timeline -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['admin', 'dispatcher']);
+        let allContainers = [];
+        let filteredContainers = [];
+        let selectedStatus = 'all';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('userAvatar').src = currentUser.avatar;
+            allContainers = dataFilter.filterContainers(mockData.containers, currentUser);
+            filteredContainers = [...allContainers];
+
+            loadStatusFilter();
+            displayContainers();
+            updateStatistics();
+        }
+
+        function loadStatusFilter() {
+            const statusFilter = document.getElementById('statusFilter');
+            const statuses = [
+                { value: 'all', label: 'All', icon: 'grid' },
+                { value: 'in_transit', label: 'In Transit', icon: 'truck' },
+                { value: 'at_warehouse', label: 'At Warehouse', icon: 'building' },
+                { value: 'exception', label: 'Exception', icon: 'exclamation-triangle' },
+                { value: 'ready_pickup', label: 'Ready', icon: 'check-circle' }
+            ];
+
+            statusFilter.innerHTML = statuses.map(s => `
+                <span class="filter-chip ${s.value === 'all' ? 'active' : ''}" onclick="filterByStatus('${s.value}')">
+                    <i class="bi bi-${s.icon}"></i> ${s.label}
+                </span>
+            `).join('');
+        }
+
+        function filterByStatus(status) {
+            selectedStatus = status;
+            document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+            event.target.closest('.filter-chip').classList.add('active');
+            filterContainers();
+        }
+
+        function filterContainers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            filteredContainers = allContainers.filter(container => {
+                const matchesSearch = !searchTerm || container.id.toLowerCase().includes(searchTerm) ||
+                    container.currentLocation.toLowerCase().includes(searchTerm);
+                const matchesStatus = selectedStatus === 'all' || container.status === selectedStatus;
+                return matchesSearch && matchesStatus;
+            });
+            displayContainers();
+        }
+
+        function displayContainers() {
+            const containersList = document.getElementById('containersList');
+
+            if (filteredContainers.length === 0) {
+                containersList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No containers found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            containersList.innerHTML = filteredContainers.map(container => {
+                const order = dataQuery.getOrderById(container.orderId);
+                const port = dataQuery.getPortById(container.portId);
+                const warehouse = dataQuery.getWarehouseById(container.destinationWarehouseId);
+                const statusInfo = mockData.containerStatuses[container.status];
+
+                return `
+                    <div class="container-card ${container.status === 'exception' ? 'exception' : ''}"
+                         onclick="showTimeline('${container.id}')">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-box-seam" style="font-size: 1.5rem; color: #0d6efd;"></i>
+                                <h5 class="mb-0">${container.id}</h5>
+                            </div>
+                            <span class="badge" style="background-color: ${statusInfo.color};">
+                                <i class="bi bi-${getBootstrapIcon(statusInfo.icon)}"></i> ${statusInfo.label}
+                            </span>
+                        </div>
+
+                        ${container.status === 'exception' ? `
+                            <div class="alert alert-danger mb-3">
+                                <i class="bi bi-exclamation-triangle"></i> <strong>Exception:</strong> ${container.exceptionDetails}
+                            </div>
+                        ` : ''}
+
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <small class="text-muted">Order</small>
+                                <div class="fw-medium">${order.orderNumber}</div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <small class="text-muted">Current Location</small>
+                                <div class="fw-medium">${container.currentLocation}</div>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <small class="text-muted">Port</small>
+                                <div class="fw-medium">${port.name}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStatistics() {
+            document.getElementById('totalContainers').textContent = allContainers.length;
+            document.getElementById('inTransitCount').textContent =
+                allContainers.filter(c => c.status === 'in_transit' || c.status === 'picked_up').length;
+            document.getElementById('atWarehouseCount').textContent =
+                allContainers.filter(c => c.status === 'at_warehouse' || c.status === 'unloading').length;
+            document.getElementById('exceptionCount').textContent =
+                allContainers.filter(c => c.status === 'exception').length;
+        }
+
+        function showTimeline(containerId) {
+            const container = allContainers.find(c => c.id === containerId);
+            if (!container) return;
+
+            document.getElementById('modalContainerId').textContent = container.id;
+            document.getElementById('modalContainerStatus').textContent =
+                mockData.containerStatuses[container.status].label;
+
+            const timelineContent = document.getElementById('timelineContent');
+            timelineContent.innerHTML = container.timeline.map(item => {
+                const statusInfo = mockData.containerStatuses[item.status];
+                return `
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: ${statusInfo.color};"></div>
+                        <div class="timeline-time">${formatter.formatDate(item.timestamp)}</div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-${getBootstrapIcon(statusInfo.icon)}" style="color: ${statusInfo.color};"></i>
+                            <strong style="color: ${statusInfo.color};">${statusInfo.label}</strong>
+                        </div>
+                        <div class="text-muted">${item.location}</div>
+                        <div class="mt-2">${item.description}</div>
+                        ${item.operator ? `<div class="text-muted small mt-1">Operator: ${item.operator}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('timelineModal').classList.add('active');
+        }
+
+        function closeTimeline() {
+            document.getElementById('timelineModal').classList.remove('active');
+        }
+
+        function getBootstrapIcon(materialIcon) {
+            const iconMap = {
+                'directions_boat': 'water',
+                'anchor': 'anchor',
+                'check_circle': 'check-circle',
+                'local_shipping': 'truck',
+                'warehouse': 'building',
+                'unarchive': 'box-arrow-down',
+                'done_all': 'check-all',
+                'keyboard_return': 'arrow-return-left',
+                'done': 'check',
+                'error': 'exclamation-circle'
+            };
+            return iconMap[materialIcon] || 'circle';
+        }
+    </script>
+</body>
+</html>

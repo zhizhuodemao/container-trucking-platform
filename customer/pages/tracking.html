@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Container - Customer Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .tracking-search-box {
+            background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .tracking-search-box h3 {
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input-group input {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-input-group button {
+            padding: 14px 32px;
+            background: white;
+            color: #198754;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-input-group button:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+        }
+
+        .container-detail-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+
+        .container-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .container-id {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .container-status-badge {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            color: #212529;
+            font-weight: 600;
+        }
+
+        .location-map-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        .location-map-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .quick-search-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .quick-search-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            color: white;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-search-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-person-circle"></i>
+                    <span class="sidebar-logo-text">Customer Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="quote.html" class="menu-item">
+                    <i class="bi bi-calculator"></i>
+                    <span class="menu-item-text">Get Quote</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">My Orders</span>
+                </a>
+                <a href="tracking.html" class="menu-item active">
+                    <i class="bi bi-geo-alt"></i>
+                    <span class="menu-item-text">Track Container</span>
+                </a>
+                <a href="history.html" class="menu-item">
+                    <i class="bi bi-clock-history"></i>
+                    <span class="menu-item-text">History</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="#" class="menu-item" onclick="auth.logout()">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span class="menu-item-text">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h5 class="mb-0"><i class="bi bi-geo-alt"></i> Track Container</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <img id="userAvatar" src="" alt="User" class="avatar">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <!-- Search Box -->
+                <div class="tracking-search-box">
+                    <h3><i class="bi bi-search"></i> Track Your Container</h3>
+                    <p class="mb-3">Enter container ID or order number to track your shipment</p>
+                    <div class="search-input-group">
+                        <input type="text" id="searchInput" placeholder="Enter Container ID (e.g., MSCU1234567) or Order Number">
+                        <button onclick="searchContainer()">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                    <div class="quick-search-container">
+                        <small style="opacity: 0.9;">Quick Search:</small>
+                        <div id="quickSearchButtons"></div>
+                    </div>
+                </div>
+
+                <!-- Container Details -->
+                <div id="containerDetails" style="display: none;">
+                    <!-- Container Info Card -->
+                    <div class="container-detail-card">
+                        <div class="container-header">
+                            <div>
+                                <div class="container-id" id="containerId"></div>
+                                <div class="text-muted mt-2">Order: <span id="orderNumber"></span></div>
+                            </div>
+                            <span class="container-status-badge" id="containerStatus"></span>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Current Location</span>
+                                <span class="info-value" id="currentLocation"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Port</span>
+                                <span class="info-value" id="portName"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Destination</span>
+                                <span class="info-value" id="destinationWarehouse"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Container Size</span>
+                                <span class="info-value" id="containerSize"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Container Type</span>
+                                <span class="info-value" id="containerType"></span>
+                            </div>
+                            <div class="info-item" id="temperatureInfo" style="display: none;">
+                                <span class="info-label">Temperature</span>
+                                <span class="info-value" id="temperature"></span>
+                            </div>
+                        </div>
+
+                        <!-- Exception Alert -->
+                        <div id="exceptionAlert" style="display: none;" class="alert alert-danger">
+                            <h6><i class="bi bi-exclamation-triangle"></i> Exception Alert</h6>
+                            <p class="mb-0" id="exceptionDetails"></p>
+                        </div>
+
+                        <!-- Location Map Placeholder -->
+                        <div class="location-map-placeholder">
+                            <i class="bi bi-map"></i>
+                            <p>Interactive Map View</p>
+                            <small>Real-time location tracking</small>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-clock-history"></i> Shipment Timeline
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline" id="containerTimeline">
+                                <!-- Dynamic timeline -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <p>Enter a container ID or order number to track</p>
+                    <small class="text-muted">You can find container IDs in your orders page</small>
+                </div>
+
+                <!-- Not Found State -->
+                <div id="notFoundState" style="display: none;" class="empty-state">
+                    <i class="bi bi-x-circle text-danger"></i>
+                    <p>Container not found</p>
+                    <small class="text-muted">Please check the ID and try again</small>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['customer']);
+        let myContainers = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('userAvatar').src = currentUser.avatar;
+
+            // Get all containers from user's orders
+            const myOrders = dataFilter.filterOrders(mockData.orders, currentUser);
+            myOrders.forEach(order => {
+                const containers = dataQuery.getContainersByOrderId(order.id);
+                myContainers.push(...containers);
+            });
+
+            // Load quick search buttons
+            loadQuickSearch();
+
+            // Check URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const containerId = urlParams.get('containerId');
+            const orderId = urlParams.get('orderId');
+
+            if (containerId) {
+                document.getElementById('searchInput').value = containerId;
+                searchContainer();
+            } else if (orderId) {
+                const order = dataQuery.getOrderById(orderId);
+                if (order) {
+                    const containers = dataQuery.getContainersByOrderId(orderId);
+                    if (containers.length > 0) {
+                        document.getElementById('searchInput').value = containers[0].id;
+                        searchContainer();
+                    }
+                }
+            }
+        }
+
+        function loadQuickSearch() {
+            const quickSearchButtons = document.getElementById('quickSearchButtons');
+            const recentContainers = myContainers.slice(0, 3);
+
+            quickSearchButtons.innerHTML = recentContainers.map(container => `
+                <button class="quick-search-btn" onclick="quickSearch('${container.id}')">
+                    ${container.id}
+                </button>
+            `).join('');
+        }
+
+        function quickSearch(containerId) {
+            document.getElementById('searchInput').value = containerId;
+            searchContainer();
+        }
+
+        function searchContainer() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+
+            if (!searchTerm) {
+                notification.showToast('Please enter a container ID or order number', 'warning');
+                return;
+            }
+
+            // Try to find container by ID
+            let container = myContainers.find(c =>
+                c.id.toLowerCase() === searchTerm.toLowerCase()
+            );
+
+            // If not found, try to find by order number
+            if (!container) {
+                const order = mockData.orders.find(o =>
+                    o.orderNumber.toLowerCase() === searchTerm.toLowerCase() &&
+                    o.customerId === currentUser.id
+                );
+                if (order) {
+                    const containers = dataQuery.getContainersByOrderId(order.id);
+                    container = containers[0];
+                }
+            }
+
+            if (container) {
+                displayContainerDetails(container);
+            } else {
+                showNotFound();
+            }
+        }
+
+        function displayContainerDetails(container) {
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('notFoundState').style.display = 'none';
+            document.getElementById('containerDetails').style.display = 'block';
+
+            const order = dataQuery.getOrderById(container.orderId);
+            const port = dataQuery.getPortById(container.portId);
+            const warehouse = dataQuery.getWarehouseById(container.destinationWarehouseId);
+            const statusInfo = mockData.containerStatuses[container.status];
+
+            // Update container info
+            document.getElementById('containerId').textContent = container.id;
+            document.getElementById('orderNumber').textContent = order.orderNumber;
+            document.getElementById('currentLocation').textContent = container.currentLocation;
+            document.getElementById('portName').textContent = port.name;
+            document.getElementById('destinationWarehouse').textContent = warehouse ? warehouse.name : 'N/A';
+            document.getElementById('containerSize').textContent = container.size;
+            document.getElementById('containerType').textContent = container.type.charAt(0).toUpperCase() + container.type.slice(1);
+
+            // Update status badge
+            const statusBadge = document.getElementById('containerStatus');
+            statusBadge.textContent = statusInfo.label;
+            statusBadge.style.backgroundColor = statusInfo.color;
+
+            // Show temperature if reefer container
+            if (container.type === 'reefer' && container.temperature !== undefined) {
+                document.getElementById('temperatureInfo').style.display = 'block';
+                document.getElementById('temperature').textContent = container.temperature + '°C';
+            } else {
+                document.getElementById('temperatureInfo').style.display = 'none';
+            }
+
+            // Show exception alert if applicable
+            if (container.status === 'exception') {
+                document.getElementById('exceptionAlert').style.display = 'block';
+                document.getElementById('exceptionDetails').textContent =
+                    container.exceptionDetails || 'Container is currently experiencing an exception.';
+            } else {
+                document.getElementById('exceptionAlert').style.display = 'none';
+            }
+
+            // Display timeline
+            displayTimeline(container);
+        }
+
+        function displayTimeline(container) {
+            const timeline = document.getElementById('containerTimeline');
+
+            timeline.innerHTML = container.timeline.map(event => {
+                const statusInfo = mockData.containerStatuses[event.status];
+                return `
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: ${statusInfo.color};"></div>
+                        <div class="timeline-time">${formatter.formatDate(event.timestamp)}</div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-${getBootstrapIcon(statusInfo.icon)}" style="color: ${statusInfo.color};"></i>
+                            <strong style="color: ${statusInfo.color};">${statusInfo.label}</strong>
+                        </div>
+                        <div class="text-muted">${event.location}</div>
+                        <div class="mt-2">${event.description}</div>
+                        ${event.operator ? `<div class="text-muted small mt-1">Operator: ${event.operator}</div>` : ''}
+                        ${event.exceptionType ? `
+                            <div class="alert alert-warning mt-2 mb-0">
+                                <small><i class="bi bi-exclamation-triangle"></i> ${event.description}</small>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showNotFound() {
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('containerDetails').style.display = 'none';
+            document.getElementById('notFoundState').style.display = 'block';
+        }
+
+        function getBootstrapIcon(materialIcon) {
+            const iconMap = {
+                'directions_boat': 'water',
+                'anchor': 'anchor',
+                'check_circle': 'check-circle',
+                'local_shipping': 'truck',
+                'warehouse': 'building',
+                'unarchive': 'box-arrow-down',
+                'done_all': 'check-all',
+                'keyboard_return': 'arrow-return-left',
+                'done': 'check',
+                'error': 'exclamation-circle'
+            };
+            return iconMap[materialIcon] || 'circle';
+        }
+
+        // Allow Enter key to search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchContainer();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="sidebar-logo-text">Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item active">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">Orders</span>
+                </a>
+                <a href="containers.html" class="menu-item">
+                    <i class="bi bi-box-seam"></i>
+                    <span class="menu-item-text">Containers</span>
+                </a>
+                <a href="ports.html" class="menu-item">
+                    <i class="bi bi-anchor"></i>
+                    <span class="menu-item-text">Ports</span>
+                </a>
+                <a href="drivers.html" class="menu-item">
+                    <i class="bi bi-truck"></i>
+                    <span class="menu-item-text">Drivers</span>
+                </a>
+                <a href="email-center.html" class="menu-item">
+                    <i class="bi bi-envelope"></i>
+                    <span class="menu-item-text">Email Center</span>
+                </a>
+                <a href="pricing.html" class="menu-item">
+                    <i class="bi bi-receipt"></i>
+                    <span class="menu-item-text">Pricing</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="capacity.html" class="menu-item">
+                    <i class="bi bi-sliders"></i>
+                    <span class="menu-item-text">Capacity</span>
+                </a>
+                <a href="users.html" class="menu-item">
+                    <i class="bi bi-people"></i>
+                    <span class="menu-item-text">Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="menu-item-text">Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="mb-0" id="welcomeText">Welcome</h5>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="position-relative">
+                        <i class="bi bi-bell" style="cursor: pointer; font-size: 1.2rem; color: #6c757d;"></i>
+                        <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" style="font-size: 0.65rem;">3</span>
+                    </div>
+                    <img id="userAvatar" src="" alt="User" class="avatar" style="cursor: pointer;" onclick="showUserMenu()">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+                        <p class="text-muted mb-0" id="dashboardSubtitle">Real-time system overview</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-4" id="statsGrid">
+                    <!-- Dynamically loaded -->
+                </div>
+
+                <!-- Charts and Data -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-graph-up"></i> Order Trends
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="ordersChart" style="height: 300px; display: flex; align-items: flex-end; justify-content: space-around; gap: 8px; padding: 20px 0;">
+                                    <!-- Simple chart -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-clock-history"></i> Recent Orders
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="recentOrdersList">
+                                    <!-- Dynamically loaded -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-geo-alt"></i> City Distribution
+                                </h5>
+                            </div>
+                            <div class="card-body" id="cityDistribution">
+                                <!-- Dynamically loaded -->
+                            </div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-lightning"></i> Quick Actions
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <a href="orders.html?action=new" class="btn btn-outline-primary">
+                                        <i class="bi bi-plus-circle"></i> New Order
+                                    </a>
+                                    <a href="containers.html" class="btn btn-outline-success">
+                                        <i class="bi bi-search"></i> Track Container
+                                    </a>
+                                    <a href="email-center.html" class="btn btn-outline-info">
+                                        <i class="bi bi-envelope-check"></i> Review Emails
+                                    </a>
+                                    <a href="reports.html" class="btn btn-outline-secondary">
+                                        <i class="bi bi-download"></i> Export Report
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-exclamation-triangle"></i> Exceptions
+                                </h5>
+                            </div>
+                            <div class="card-body" id="exceptionsList">
+                                <!-- Dynamically loaded -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['admin', 'dispatcher']);
+        if (!currentUser) {
+            window.location.href = '../index.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('welcomeText').textContent = `Welcome, ${currentUser.name}`;
+            document.getElementById('userAvatar').src = currentUser.avatar || 'https://i.pravatar.cc/150?img=1';
+
+            if (currentUser.role === 'dispatcher') {
+                const city = dataQuery.getCityById(currentUser.cityId);
+                document.getElementById('dashboardSubtitle').textContent = `${city.name} City Operations`;
+            }
+
+            loadStatistics();
+            loadOrdersChart();
+            loadRecentOrders();
+            loadCityDistribution();
+            loadExceptions();
+        }
+
+        function loadStatistics() {
+            const statsGrid = document.getElementById('statsGrid');
+            let stats = [];
+
+            if (currentUser.role === 'admin') {
+                const globalStats = mockData.statistics.global;
+                stats = [
+                    {
+                        title: 'Total Orders',
+                        value: globalStats.totalOrders.toLocaleString(),
+                        icon: 'cart',
+                        color: 'primary',
+                        change: '+12.5%',
+                        positive: true
+                    },
+                    {
+                        title: 'Active Orders',
+                        value: globalStats.activeOrders,
+                        icon: 'graph-up',
+                        color: 'success',
+                        change: '+8.3%',
+                        positive: true
+                    },
+                    {
+                        title: 'Completed',
+                        value: globalStats.completedOrders.toLocaleString(),
+                        icon: 'check-all',
+                        color: 'info',
+                        change: '+15.2%',
+                        positive: true
+                    },
+                    {
+                        title: 'Total Revenue',
+                        value: formatter.formatCurrency(globalStats.totalRevenue),
+                        icon: 'cash-stack',
+                        color: 'warning',
+                        change: '+18.7%',
+                        positive: true
+                    },
+                    {
+                        title: 'Avg Order Value',
+                        value: formatter.formatCurrency(globalStats.avgOrderValue),
+                        icon: 'receipt',
+                        color: 'secondary',
+                        change: '+5.1%',
+                        positive: true
+                    },
+                    {
+                        title: 'Satisfaction',
+                        value: globalStats.customerSatisfaction.toFixed(1) + '/5.0',
+                        icon: 'star',
+                        color: 'warning',
+                        change: '+0.2',
+                        positive: true
+                    }
+                ];
+            } else {
+                const cityStats = mockData.statistics[currentUser.cityId];
+                stats = [
+                    {
+                        title: 'City Orders',
+                        value: cityStats.totalOrders.toLocaleString(),
+                        icon: 'cart',
+                        color: 'primary'
+                    },
+                    {
+                        title: 'Active',
+                        value: cityStats.activeOrders,
+                        icon: 'graph-up',
+                        color: 'success'
+                    },
+                    {
+                        title: 'Completed',
+                        value: cityStats.completedOrders.toLocaleString(),
+                        icon: 'check-all',
+                        color: 'info'
+                    },
+                    {
+                        title: 'Revenue',
+                        value: formatter.formatCurrency(cityStats.totalRevenue),
+                        icon: 'cash-stack',
+                        color: 'warning'
+                    }
+                ];
+            }
+
+            statsGrid.innerHTML = stats.map(stat => `
+                <div class="col-md-6 col-xl-4">
+                    <div class="stats-card border-left-${stat.color}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="stats-card-title">${stat.title}</div>
+                                <div class="stats-card-value">${stat.value}</div>
+                                ${stat.change ? `
+                                    <div class="stats-card-change ${stat.positive ? 'positive' : 'negative'}">
+                                        <i class="bi bi-arrow-${stat.positive ? 'up' : 'down'}"></i>
+                                        ${stat.change}
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div>
+                                <i class="bi bi-${stat.icon}" style="font-size: 2rem; color: var(--${stat.color}-color); opacity: 0.3;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadOrdersChart() {
+            const data = [
+                { day: 'Mon', value: 12 },
+                { day: 'Tue', value: 15 },
+                { day: 'Wed', value: 8 },
+                { day: 'Thu', value: 18 },
+                { day: 'Fri', value: 14 },
+                { day: 'Sat', value: 10 },
+                { day: 'Sun', value: 6 }
+            ];
+
+            const maxValue = Math.max(...data.map(d => d.value));
+            const chartHtml = data.map(d => {
+                const height = (d.value / maxValue * 100);
+                return `
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div style="background: #0d6efd; width: 100%; height: ${height * 2}px;
+                                    border-radius: 4px 4px 0 0; position: relative; min-height: 20px;">
+                            <div style="position: absolute; top: -20px; width: 100%; text-align: center;
+                                        font-weight: 600; color: #212529; font-size: 0.9rem;">${d.value}</div>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 0.85rem; color: #6c757d;">${d.day}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('ordersChart').innerHTML = chartHtml;
+        }
+
+        function loadRecentOrders() {
+            let orders = dataFilter.filterOrders(mockData.orders, currentUser);
+            orders = orders.slice(0, 5);
+
+            const html = orders.map(order => `
+                <div class="d-flex justify-content-between align-items-center py-3 border-bottom"
+                     style="cursor: pointer;" onclick="window.location.href='orders.html?id=${order.id}'">
+                    <div>
+                        <div class="fw-bold mb-1">${order.orderNumber}</div>
+                        <div class="text-muted small">${order.customerName}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="mb-1">
+                            <span class="badge bg-${getStatusColor(order.status)}">${mockData.orderStatuses[order.status].label}</span>
+                        </div>
+                        <div class="text-muted small">
+                            ${formatter.formatCurrency(order.totalAmount)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('recentOrdersList').innerHTML = html || '<p class="text-muted text-center p-4">No recent orders</p>';
+        }
+
+        function loadCityDistribution() {
+            let distribution = [];
+
+            if (currentUser.role === 'admin') {
+                distribution = mockData.cities.map(city => {
+                    const cityStats = mockData.statistics[city.id];
+                    return {
+                        name: city.name,
+                        orders: cityStats.activeOrders,
+                        total: cityStats.totalOrders
+                    };
+                });
+            } else {
+                const city = dataQuery.getCityById(currentUser.cityId);
+                const ports = mockData.ports.filter(p => p.cityId === currentUser.cityId);
+                distribution = ports.map(port => ({
+                    name: port.name,
+                    orders: port.currentLoad,
+                    total: port.capacity
+                }));
+            }
+
+            const html = distribution.map(item => {
+                const percentage = (item.orders / item.total * 100).toFixed(1);
+                return `
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-medium">${item.name}</span>
+                            <span class="text-muted small">${item.orders} / ${item.total}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cityDistribution').innerHTML = html;
+        }
+
+        function loadExceptions() {
+            const containers = dataFilter.filterContainers(mockData.containers, currentUser);
+            const exceptions = containers.filter(c => c.status === 'exception');
+
+            if (exceptions.length === 0) {
+                document.getElementById('exceptionsList').innerHTML =
+                    '<p class="text-muted text-center p-3">No exceptions</p>';
+                return;
+            }
+
+            const html = exceptions.map(container => `
+                <div class="alert alert-danger mb-2" role="alert" style="font-size: 0.875rem; padding: 10px;">
+                    <div class="d-flex align-items-center mb-1">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        <strong>${container.id}</strong>
+                    </div>
+                    <div class="text-muted">${container.exceptionDetails || 'Container exception'}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('exceptionsList').innerHTML = html;
+        }
+
+        function getStatusColor(status) {
+            const colorMap = {
+                'quoted': 'secondary',
+                'pending': 'warning',
+                'confirmed': 'info',
+                'in_progress': 'primary',
+                'completed': 'success',
+                'rejected': 'danger',
+                'cancelled': 'secondary'
+            };
+            return colorMap[status] || 'secondary';
+        }
+
+        function showUserMenu() {
+            if (confirm('Sign out?')) {
+                auth.logout();
+            }
+        }
+    </script>
+</body>
+</html>

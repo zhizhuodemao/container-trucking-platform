@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Port Monitoring - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .port-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            transition: all 0.2s ease;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .port-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .port-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .port-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .port-location {
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .port-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0d6efd;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+
+        .warehouse-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .warehouse-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .warehouse-name {
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .warehouse-capacity {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .capacity-bar {
+            width: 100%;
+            height: 8px;
+            background: #dee2e6;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .capacity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #198754, #20c997);
+            transition: width 0.3s ease;
+        }
+
+        .capacity-fill.warning {
+            background: linear-gradient(90deg, #ffc107, #ffca2c);
+        }
+
+        .capacity-fill.danger {
+            background: linear-gradient(90deg, #dc3545, #e35d6a);
+        }
+
+        .container-list-section {
+            margin-top: 16px;
+        }
+
+        .container-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            margin: 4px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .city-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .city-tab {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .city-tab:hover {
+            border-color: #0d6efd;
+            background: #f8f9fa;
+        }
+
+        .city-tab.active {
+            background: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="sidebar-logo-text">Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">Orders</span>
+                </a>
+                <a href="containers.html" class="menu-item">
+                    <i class="bi bi-box-seam"></i>
+                    <span class="menu-item-text">Containers</span>
+                </a>
+                <a href="ports.html" class="menu-item active">
+                    <i class="bi bi-anchor"></i>
+                    <span class="menu-item-text">Ports</span>
+                </a>
+                <a href="drivers.html" class="menu-item">
+                    <i class="bi bi-truck"></i>
+                    <span class="menu-item-text">Drivers</span>
+                </a>
+                <a href="email-center.html" class="menu-item">
+                    <i class="bi bi-envelope"></i>
+                    <span class="menu-item-text">Email Center</span>
+                </a>
+                <a href="pricing.html" class="menu-item">
+                    <i class="bi bi-receipt"></i>
+                    <span class="menu-item-text">Pricing</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="capacity.html" class="menu-item">
+                    <i class="bi bi-sliders"></i>
+                    <span class="menu-item-text">Capacity</span>
+                </a>
+                <a href="users.html" class="menu-item">
+                    <i class="bi bi-people"></i>
+                    <span class="menu-item-text">Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="menu-item-text">Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h5 class="mb-0"><i class="bi bi-anchor"></i> Port Monitoring</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-bell" style="cursor: pointer; font-size: 1.2rem; color: #6c757d;"></i>
+                    <img id="userAvatar" src="" alt="User" class="avatar">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-primary">
+                            <div class="stats-card-title">Total Ports</div>
+                            <div class="stats-card-value" id="totalPorts">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-info">
+                            <div class="stats-card-title">Total Warehouses</div>
+                            <div class="stats-card-value" id="totalWarehouses">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-warning">
+                            <div class="stats-card-title">Containers at Port</div>
+                            <div class="stats-card-value" id="containersAtPort">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-success">
+                            <div class="stats-card-title">Available Capacity</div>
+                            <div class="stats-card-value" id="availableCapacity">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- City Selector -->
+                <div class="city-selector" id="citySelector">
+                    <!-- Dynamic tabs -->
+                </div>
+
+                <!-- Ports List -->
+                <div id="portsList">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['admin', 'dispatcher']);
+        let allPorts = [];
+        let allWarehouses = [];
+        let allContainers = [];
+        let selectedCityId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('userAvatar').src = currentUser.avatar;
+
+            allPorts = dataFilter.filterPorts(mockData.ports, currentUser);
+            allWarehouses = dataFilter.filterWarehouses(mockData.warehouses, currentUser);
+            allContainers = dataFilter.filterContainers(mockData.containers, currentUser);
+
+            loadCitySelector();
+            displayPorts();
+            updateStatistics();
+        }
+
+        function loadCitySelector() {
+            const citySelector = document.getElementById('citySelector');
+            const cities = currentUser.role === 'admin'
+                ? mockData.cities
+                : mockData.cities.filter(c => c.id === currentUser.cityId);
+
+            citySelector.innerHTML = `
+                <div class="city-tab ${!selectedCityId ? 'active' : ''}" onclick="selectCity(null)">
+                    <i class="bi bi-globe"></i> All Cities
+                </div>
+                ${cities.map(city => `
+                    <div class="city-tab ${selectedCityId === city.id ? 'active' : ''}"
+                         onclick="selectCity('${city.id}')">
+                        <i class="bi bi-geo-alt"></i> ${city.name}
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function selectCity(cityId) {
+            selectedCityId = cityId;
+            loadCitySelector();
+            displayPorts();
+        }
+
+        function displayPorts() {
+            const portsList = document.getElementById('portsList');
+
+            let portsToDisplay = selectedCityId
+                ? allPorts.filter(p => p.cityId === selectedCityId)
+                : allPorts;
+
+            if (portsToDisplay.length === 0) {
+                portsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No ports found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            portsList.innerHTML = portsToDisplay.map(port => {
+                const city = dataQuery.getCityById(port.cityId);
+                const warehouses = allWarehouses.filter(w => w.portId === port.id);
+                const containersAtPort = allContainers.filter(c =>
+                    c.portId === port.id &&
+                    (c.status === 'at_port' || c.status === 'customs_clearance')
+                );
+
+                return `
+                    <div class="port-card">
+                        <div class="port-header">
+                            <div>
+                                <div class="port-name">
+                                    <i class="bi bi-anchor"></i> ${port.name}
+                                </div>
+                                <div class="port-location">
+                                    <i class="bi bi-geo-alt"></i>
+                                    ${port.name} | ${city.name}
+                                </div>
+                            </div>
+                            <span class="badge bg-primary" style="font-size: 1rem; padding: 8px 16px;">
+                                ${port.code}
+                            </span>
+                        </div>
+
+                        <div class="port-stats">
+                            <div class="stat-box">
+                                <div class="stat-value">${warehouses.length}</div>
+                                <div class="stat-label">Warehouses</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">${containersAtPort.length}</div>
+                                <div class="stat-label">At Port</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">
+                                    ${warehouses.reduce((sum, w) => sum + w.availableSpaces, 0)}
+                                </div>
+                                <div class="stat-label">Available</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">
+                                    ${((warehouses.reduce((sum, w) => sum + w.availableSpaces, 0) /
+                                       warehouses.reduce((sum, w) => sum + w.capacity, 0)) * 100).toFixed(0)}%
+                                </div>
+                                <div class="stat-label">Capacity</div>
+                            </div>
+                        </div>
+
+                        ${containersAtPort.length > 0 ? `
+                            <div class="container-list-section">
+                                <h6 class="mb-2"><i class="bi bi-box-seam"></i> Containers at Port (${containersAtPort.length})</h6>
+                                <div>
+                                    ${containersAtPort.slice(0, 10).map(c => {
+                                        const status = mockData.containerStatuses[c.status];
+                                        return `
+                                            <div class="container-chip">
+                                                ${c.id}
+                                                <span class="badge" style="background-color: ${status.color}; font-size: 0.7rem;">
+                                                    ${status.label}
+                                                </span>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                    ${containersAtPort.length > 10 ? `
+                                        <span class="text-muted ms-2">+${containersAtPort.length - 10} more</span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="warehouse-section">
+                            <h6 class="mb-3"><i class="bi bi-building"></i> Associated Warehouses</h6>
+                            ${warehouses.map(warehouse => {
+                                const usagePercent = ((warehouse.capacity - warehouse.availableSpaces) / warehouse.capacity) * 100;
+                                const capacityClass = usagePercent > 80 ? 'danger' : usagePercent > 60 ? 'warning' : '';
+
+                                return `
+                                    <div class="warehouse-item">
+                                        <div style="flex: 1;">
+                                            <div class="warehouse-name">${warehouse.name}</div>
+                                            <div class="warehouse-capacity">
+                                                <i class="bi bi-box"></i>
+                                                ${warehouse.capacity - warehouse.availableSpaces}/${warehouse.capacity} occupied
+                                                <span class="text-muted ms-2">(${usagePercent.toFixed(0)}%)</span>
+                                            </div>
+                                            <div class="capacity-bar">
+                                                <div class="capacity-fill ${capacityClass}"
+                                                     style="width: ${usagePercent}%">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="ms-3">
+                                            <span class="badge ${warehouse.availableSpaces > 0 ? 'bg-success' : 'bg-danger'}">
+                                                ${warehouse.availableSpaces} Available
+                                            </span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                            ${warehouses.length === 0 ? `
+                                <p class="text-muted mb-0">No warehouses associated with this port</p>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStatistics() {
+            const displayPorts = selectedCityId
+                ? allPorts.filter(p => p.cityId === selectedCityId)
+                : allPorts;
+
+            const displayWarehouses = selectedCityId
+                ? allWarehouses.filter(w => {
+                    const port = allPorts.find(p => p.id === w.portId);
+                    return port && port.cityId === selectedCityId;
+                })
+                : allWarehouses;
+
+            const containersAtPort = allContainers.filter(c =>
+                c.status === 'at_port' || c.status === 'customs_clearance'
+            );
+
+            const totalCapacity = displayWarehouses.reduce((sum, w) => sum + w.availableSpaces, 0);
+
+            document.getElementById('totalPorts').textContent = displayPorts.length;
+            document.getElementById('totalWarehouses').textContent = displayWarehouses.length;
+            document.getElementById('containersAtPort').textContent = containersAtPort.length;
+            document.getElementById('availableCapacity').textContent = totalCapacity;
+        }
+    </script>
+</body>
+</html>

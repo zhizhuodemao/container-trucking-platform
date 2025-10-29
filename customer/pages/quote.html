@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Quote - Customer Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .quote-form-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #198754;
+        }
+
+        .container-input-group {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .remove-container-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .remove-container-btn:hover {
+            background: #bb2d3b;
+            transform: scale(1.1);
+        }
+
+        .add-container-btn {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #198754;
+            background: #f8f9fa;
+            color: #198754;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .add-container-btn:hover {
+            background: #d1e7dd;
+            border-color: #146c43;
+        }
+
+        .quote-result {
+            background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+
+        .quote-price {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .price-breakdown {
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .discount-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        .service-option {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .service-option:hover {
+            border-color: #198754;
+            background: #f8f9fa;
+        }
+
+        .service-option.selected {
+            border-color: #198754;
+            background: #d1e7dd;
+        }
+
+        .service-option input[type="checkbox"] {
+            margin-right: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-person-circle"></i>
+                    <span class="sidebar-logo-text">Customer Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="quote.html" class="menu-item active">
+                    <i class="bi bi-calculator"></i>
+                    <span class="menu-item-text">Get Quote</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">My Orders</span>
+                </a>
+                <a href="tracking.html" class="menu-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <span class="menu-item-text">Track Container</span>
+                </a>
+                <a href="history.html" class="menu-item">
+                    <i class="bi bi-clock-history"></i>
+                    <span class="menu-item-text">History</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="#" class="menu-item" onclick="auth.logout()">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span class="menu-item-text">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h5 class="mb-0"><i class="bi bi-calculator"></i> Get Quote</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <img id="userAvatar" src="" alt="User" class="avatar">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <div class="row">
+                    <!-- Quote Form -->
+                    <div class="col-lg-8">
+                        <form id="quoteForm">
+                            <!-- Shipment Information -->
+                            <div class="quote-form-section">
+                                <div class="section-title">
+                                    <i class="bi bi-water"></i>
+                                    Shipment Information
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Vessel Name *</label>
+                                        <input type="text" class="form-control" id="vesselName"
+                                               placeholder="Enter vessel name" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">City *</label>
+                                        <select class="form-select" id="cityId" required onchange="loadPorts()">
+                                            <option value="">Select city</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Port *</label>
+                                        <select class="form-select" id="portId" required>
+                                            <option value="">Select port</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">ETA *</label>
+                                        <input type="date" class="form-control" id="eta" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Container Information -->
+                            <div class="quote-form-section">
+                                <div class="section-title">
+                                    <i class="bi bi-box-seam"></i>
+                                    Container Information
+                                </div>
+
+                                <div id="containersList">
+                                    <!-- Dynamic container inputs -->
+                                </div>
+
+                                <button type="button" class="add-container-btn" onclick="addContainer()">
+                                    <i class="bi bi-plus-circle"></i> Add Container
+                                </button>
+                            </div>
+
+                            <!-- Delivery Information -->
+                            <div class="quote-form-section">
+                                <div class="section-title">
+                                    <i class="bi bi-geo-alt"></i>
+                                    Delivery Information
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Delivery Address *</label>
+                                    <textarea class="form-control" id="deliveryAddress" rows="3"
+                                              placeholder="Enter complete delivery address" required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Contact Person</label>
+                                    <input type="text" class="form-control" id="contactPerson"
+                                           placeholder="Contact person name">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Contact Phone</label>
+                                    <input type="tel" class="form-control" id="contactPhone"
+                                           placeholder="Phone number">
+                                </div>
+                            </div>
+
+                            <!-- Additional Services -->
+                            <div class="quote-form-section">
+                                <div class="section-title">
+                                    <i class="bi bi-gear"></i>
+                                    Additional Services
+                                </div>
+
+                                <div class="service-option" onclick="toggleService(this, 'insurance')">
+                                    <input type="checkbox" id="insurance">
+                                    <strong>Insurance Coverage</strong>
+                                    <div class="text-muted small">Protect your cargo with comprehensive insurance</div>
+                                </div>
+
+                                <div class="service-option" onclick="toggleService(this, 'express')">
+                                    <input type="checkbox" id="express">
+                                    <strong>Express Delivery</strong>
+                                    <div class="text-muted small">Priority handling and faster delivery</div>
+                                </div>
+
+                                <div class="service-option" onclick="toggleService(this, 'storage')">
+                                    <input type="checkbox" id="storage">
+                                    <strong>Temporary Storage</strong>
+                                    <div class="text-muted small">Short-term warehouse storage available</div>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="quote-form-section">
+                                <div class="section-title">
+                                    <i class="bi bi-sticky"></i>
+                                    Additional Notes
+                                </div>
+
+                                <textarea class="form-control" id="notes" rows="3"
+                                          placeholder="Any special requirements or instructions..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="bi bi-calculator"></i> Calculate Quote
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Quote Result -->
+                    <div class="col-lg-4">
+                        <div class="quote-result" id="quoteResult" style="display: none;">
+                            <h5><i class="bi bi-receipt"></i> Your Quote</h5>
+                            <div class="quote-price" id="totalPrice">$0</div>
+
+                            <div class="price-breakdown">
+                                <div class="breakdown-item">
+                                    <span>Base Price</span>
+                                    <span id="basePrice">$0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>Container Fee</span>
+                                    <span id="containerFee">$0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>Additional Services</span>
+                                    <span id="servicesFee">$0</span>
+                                </div>
+                                <div class="breakdown-item" id="discountRow" style="display: none;">
+                                    <span>Your Discount</span>
+                                    <span id="discountAmount">$0</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span>Total</span>
+                                    <span id="finalPrice">$0</span>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-light btn-lg w-100 mt-3" onclick="submitOrder()">
+                                <i class="bi bi-check-circle"></i> Submit Order
+                            </button>
+                        </div>
+
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <h6><i class="bi bi-info-circle"></i> Your Account Benefits</h6>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                        Rating: <strong id="customerRating">0</strong>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-tag-fill text-success"></i>
+                                        Discount: <strong id="customerDiscount">0%</strong>
+                                    </li>
+                                    <li>
+                                        <i class="bi bi-lightning-fill text-primary"></i>
+                                        Priority Support Available
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['customer']);
+        let containerCount = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('userAvatar').src = currentUser.avatar;
+            document.getElementById('customerRating').textContent = currentUser.rating;
+            document.getElementById('customerDiscount').textContent = (currentUser.discount * 100).toFixed(0) + '%';
+
+            loadCities();
+            addContainer(); // Add first container by default
+        }
+
+        function loadCities() {
+            const citySelect = document.getElementById('cityId');
+            citySelect.innerHTML = '<option value="">Select city</option>' +
+                mockData.cities.map(city =>
+                    `<option value="${city.id}">${city.name}</option>`
+                ).join('');
+        }
+
+        function loadPorts() {
+            const cityId = document.getElementById('cityId').value;
+            const portSelect = document.getElementById('portId');
+
+            if (!cityId) {
+                portSelect.innerHTML = '<option value="">Select port</option>';
+                return;
+            }
+
+            const ports = mockData.ports.filter(p => p.cityId === cityId);
+            portSelect.innerHTML = '<option value="">Select port</option>' +
+                ports.map(port =>
+                    `<option value="${port.id}">${port.name}</option>`
+                ).join('');
+        }
+
+        function addContainer() {
+            containerCount++;
+            const containersList = document.getElementById('containersList');
+
+            const containerDiv = document.createElement('div');
+            containerDiv.className = 'container-input-group';
+            containerDiv.id = `container-${containerCount}`;
+            containerDiv.innerHTML = `
+                ${containerCount > 1 ? `
+                    <button type="button" class="remove-container-btn" onclick="removeContainer('container-${containerCount}')">
+                        <i class="bi bi-x"></i>
+                    </button>
+                ` : ''}
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small">Container ID</label>
+                        <input type="text" class="form-control container-id"
+                               placeholder="e.g., CSNU123456" required>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small">Size</label>
+                        <select class="form-select container-size" required>
+                            <option value="20ft">20ft</option>
+                            <option value="40ft" selected>40ft</option>
+                            <option value="40ft-hc">40ft HC</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+
+            containersList.appendChild(containerDiv);
+        }
+
+        function removeContainer(containerId) {
+            const container = document.getElementById(containerId);
+            if (container) {
+                container.remove();
+            }
+        }
+
+        function toggleService(element, serviceId) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            element.classList.toggle('selected', checkbox.checked);
+        }
+
+        document.getElementById('quoteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateQuote();
+        });
+
+        function calculateQuote() {
+            const containers = document.querySelectorAll('.container-input-group');
+            const containerCount = containers.length;
+
+            // Base pricing
+            const basePrice = 500;
+            const pricePerContainer = 200;
+            const containerFee = containerCount * pricePerContainer;
+
+            // Additional services
+            let servicesFee = 0;
+            if (document.getElementById('insurance').checked) servicesFee += 150;
+            if (document.getElementById('express').checked) servicesFee += 300;
+            if (document.getElementById('storage').checked) servicesFee += 100;
+
+            // Calculate subtotal
+            const subtotal = basePrice + containerFee + servicesFee;
+
+            // Apply customer discount
+            const discountPercent = currentUser.discount;
+            const discountAmount = subtotal * discountPercent;
+            const finalPrice = subtotal - discountAmount;
+
+            // Display results
+            document.getElementById('basePrice').textContent = formatter.formatCurrency(basePrice);
+            document.getElementById('containerFee').textContent = formatter.formatCurrency(containerFee);
+            document.getElementById('servicesFee').textContent = formatter.formatCurrency(servicesFee);
+            document.getElementById('totalPrice').textContent = formatter.formatCurrency(finalPrice);
+            document.getElementById('finalPrice').textContent = formatter.formatCurrency(finalPrice);
+
+            if (discountAmount > 0) {
+                document.getElementById('discountRow').style.display = 'flex';
+                document.getElementById('discountAmount').textContent = '-' + formatter.formatCurrency(discountAmount);
+            } else {
+                document.getElementById('discountRow').style.display = 'none';
+            }
+
+            document.getElementById('quoteResult').style.display = 'block';
+
+            // Scroll to result
+            document.getElementById('quoteResult').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function submitOrder() {
+            if (confirm('Submit this order? You will be able to track it after submission.')) {
+                notification.showToast('Order submitted successfully! Redirecting to orders page...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'orders.html';
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing Management - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .quote-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            transition: all 0.2s ease;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .quote-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .quote-card.locked {
+            border-left-color: #198754;
+        }
+
+        .customer-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: #fff3cd;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .customer-rating.excellent {
+            background: #d1e7dd;
+            color: #198754;
+        }
+
+        .customer-rating.good {
+            background: #cfe2ff;
+            color: #0d6efd;
+        }
+
+        .price-breakdown {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .price-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .pricing-rules-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+
+        .rule-item {
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .customer-tier {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .tier-vip {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .tier-premium {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .tier-standard {
+            background: #e9ecef;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="sidebar-logo-text">Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">Orders</span>
+                </a>
+                <a href="containers.html" class="menu-item">
+                    <i class="bi bi-box-seam"></i>
+                    <span class="menu-item-text">Containers</span>
+                </a>
+                <a href="ports.html" class="menu-item">
+                    <i class="bi bi-anchor"></i>
+                    <span class="menu-item-text">Ports</span>
+                </a>
+                <a href="drivers.html" class="menu-item">
+                    <i class="bi bi-truck"></i>
+                    <span class="menu-item-text">Drivers</span>
+                </a>
+                <a href="email-center.html" class="menu-item">
+                    <i class="bi bi-envelope"></i>
+                    <span class="menu-item-text">Email Center</span>
+                </a>
+                <a href="pricing.html" class="menu-item active">
+                    <i class="bi bi-receipt"></i>
+                    <span class="menu-item-text">Pricing</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="capacity.html" class="menu-item">
+                    <i class="bi bi-sliders"></i>
+                    <span class="menu-item-text">Capacity</span>
+                </a>
+                <a href="users.html" class="menu-item">
+                    <i class="bi bi-people"></i>
+                    <span class="menu-item-text">Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="menu-item-text">Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h5 class="mb-0"><i class="bi bi-receipt"></i> Pricing Management</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-bell" style="cursor: pointer; font-size: 1.2rem; color: #6c757d;"></i>
+                    <img id="userAvatar" src="" alt="User" class="avatar">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-primary">
+                            <div class="stats-card-title">Total Quotes</div>
+                            <div class="stats-card-value" id="totalQuotes">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-success">
+                            <div class="stats-card-title">Locked Prices</div>
+                            <div class="stats-card-value" id="lockedQuotes">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-warning">
+                            <div class="stats-card-title">Avg Quote Value</div>
+                            <div class="stats-card-value" id="avgQuoteValue">$0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-info">
+                            <div class="stats-card-title">VIP Customers</div>
+                            <div class="stats-card-value" id="vipCustomers">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing Rules Section -->
+                <div class="pricing-rules-section">
+                    <h5 class="mb-4"><i class="bi bi-gear"></i> Pricing Rules & Customer Tiers</h5>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="mb-3">Customer Rating Tiers</h6>
+                            <div class="rule-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="customer-tier tier-vip">
+                                        <i class="bi bi-trophy"></i> VIP (Rating ≥ 85)
+                                    </span>
+                                    <span class="badge bg-success">10% Discount</span>
+                                </div>
+                                <small class="text-muted">High-value customers with excellent payment history</small>
+                            </div>
+                            <div class="rule-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="customer-tier tier-premium">
+                                        <i class="bi bi-star"></i> Premium (Rating 70-84)
+                                    </span>
+                                    <span class="badge bg-primary">5% Discount</span>
+                                </div>
+                                <small class="text-muted">Regular customers with good transaction records</small>
+                            </div>
+                            <div class="rule-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="customer-tier tier-standard">
+                                        <i class="bi bi-person"></i> Standard (Rating < 70)
+                                    </span>
+                                    <span class="badge bg-secondary">No Discount</span>
+                                </div>
+                                <small class="text-muted">New or occasional customers</small>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h6 class="mb-3">Price Lock Rules</h6>
+                            <div class="alert alert-info">
+                                <h6 class="alert-heading"><i class="bi bi-lock"></i> Permanent Price Lock</h6>
+                                <p class="mb-2">Once a price is quoted for a specific customer and delivery address, that price is <strong>permanently locked</strong> for all future orders to the same address.</p>
+                                <hr>
+                                <p class="mb-0"><small><i class="bi bi-info-circle"></i> This ensures price consistency and builds customer trust.</small></p>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <h6 class="alert-heading"><i class="bi bi-calculator"></i> Base Price Calculation</h6>
+                                <ul class="mb-0">
+                                    <li>Distance-based pricing</li>
+                                    <li>Port pickup fees</li>
+                                    <li>Fuel surcharges</li>
+                                    <li>Customer tier discount applied</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quote History -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0"><i class="bi bi-clock-history"></i> Quote History</h5>
+                        <input type="text" id="searchInput" class="form-control" style="max-width: 300px;"
+                               placeholder="Search by customer or address..." onkeyup="filterQuotes()">
+                    </div>
+                    <div class="card-body">
+                        <div id="quotesList">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['admin']);
+        let allQuotes = [];
+        let filteredQuotes = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('userAvatar').src = currentUser.avatar;
+            allQuotes = mockData.priceQuotes;
+            filteredQuotes = [...allQuotes];
+
+            displayQuotes();
+            updateStatistics();
+        }
+
+        function filterQuotes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            filteredQuotes = allQuotes.filter(quote => {
+                return !searchTerm ||
+                    quote.customerName.toLowerCase().includes(searchTerm) ||
+                    quote.pickupAddress.toLowerCase().includes(searchTerm);
+            });
+            displayQuotes();
+        }
+
+        function displayQuotes() {
+            const quotesList = document.getElementById('quotesList');
+
+            if (filteredQuotes.length === 0) {
+                quotesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No quotes found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            quotesList.innerHTML = filteredQuotes.map(quote => {
+                const customer = dataQuery.getUserById(quote.customerId);
+                const port = dataQuery.getPortById(quote.portId);
+                const discountPercent = (quote.discount * 100).toFixed(0);
+
+                let tierClass = 'standard';
+                let tierLabel = 'Standard';
+                if (customer && customer.rating >= 85) {
+                    tierClass = 'vip';
+                    tierLabel = 'VIP';
+                } else if (customer && customer.rating >= 70) {
+                    tierClass = 'premium';
+                    tierLabel = 'Premium';
+                }
+
+                return `
+                    <div class="quote-card ${quote.locked ? 'locked' : ''}">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h6 class="mb-2">
+                                    <i class="bi bi-person-circle"></i> ${quote.customerName}
+                                    ${quote.locked ? '<i class="bi bi-lock-fill text-success ms-2"></i>' : ''}
+                                </h6>
+                                <span class="customer-tier tier-${tierClass}">
+                                    ${tierLabel} ${customer ? `(Rating: ${customer.rating})` : ''}
+                                </span>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted small">${formatter.formatDate(quote.createdAt)}</div>
+                                ${quote.orderId ? `
+                                    <span class="badge bg-success mt-1">Converted to Order</span>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <small class="text-muted">Delivery Address</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-geo-alt"></i> ${quote.pickupAddress}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Port</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-anchor"></i> ${port.name}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <small class="text-muted">Distance</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-signpost"></i> ${formatter.formatDistance(quote.distance)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="price-breakdown">
+                            <div class="price-row">
+                                <span>Base Price</span>
+                                <span>${formatter.formatCurrency(quote.basePrice)}</span>
+                            </div>
+                            ${quote.discount > 0 ? `
+                                <div class="price-row">
+                                    <span>
+                                        Customer Discount
+                                        <span class="badge bg-primary ms-2">${discountPercent}%</span>
+                                    </span>
+                                    <span class="text-danger">-${formatter.formatCurrency(quote.basePrice * quote.discount)}</span>
+                                </div>
+                            ` : ''}
+                            <div class="price-row">
+                                <span>Final Price</span>
+                                <span class="text-success">${formatter.formatCurrency(quote.finalPrice)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStatistics() {
+            const lockedCount = allQuotes.filter(q => q.locked).length;
+            const avgValue = allQuotes.reduce((sum, q) => sum + q.finalPrice, 0) / allQuotes.length;
+            const vipCount = mockData.users.filter(u => u.role === 'customer' && u.rating >= 85).length;
+
+            document.getElementById('totalQuotes').textContent = allQuotes.length;
+            document.getElementById('lockedQuotes').textContent = lockedCount;
+            document.getElementById('avgQuoteValue').textContent = formatter.formatCurrency(avgValue);
+            document.getElementById('vipCustomers').textContent = vipCount;
+        }
+    </script>
+</body>
+</html>

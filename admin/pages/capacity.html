@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capacity Configuration - Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .config-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+
+        .capacity-input-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border-left: 4px solid #0d6efd;
+        }
+
+        .port-capacity-item {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border: 1px solid #dee2e6;
+        }
+
+        .usage-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .usage-bar {
+            flex: 1;
+            height: 24px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .usage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #198754, #20c997);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .usage-fill.warning {
+            background: linear-gradient(90deg, #ffc107, #ffca2c);
+        }
+
+        .usage-fill.danger {
+            background: linear-gradient(90deg, #dc3545, #e35d6a);
+        }
+
+        .rule-card {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .rule-card.active {
+            background: #d1e7dd;
+            border-color: #198754;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #198754;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="sidebar-logo-text">Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">Orders</span>
+                </a>
+                <a href="containers.html" class="menu-item">
+                    <i class="bi bi-box-seam"></i>
+                    <span class="menu-item-text">Containers</span>
+                </a>
+                <a href="ports.html" class="menu-item">
+                    <i class="bi bi-anchor"></i>
+                    <span class="menu-item-text">Ports</span>
+                </a>
+                <a href="drivers.html" class="menu-item">
+                    <i class="bi bi-truck"></i>
+                    <span class="menu-item-text">Drivers</span>
+                </a>
+                <a href="email-center.html" class="menu-item">
+                    <i class="bi bi-envelope"></i>
+                    <span class="menu-item-text">Email Center</span>
+                </a>
+                <a href="pricing.html" class="menu-item">
+                    <i class="bi bi-receipt"></i>
+                    <span class="menu-item-text">Pricing</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="capacity.html" class="menu-item active">
+                    <i class="bi bi-sliders"></i>
+                    <span class="menu-item-text">Capacity</span>
+                </a>
+                <a href="users.html" class="menu-item">
+                    <i class="bi bi-people"></i>
+                    <span class="menu-item-text">Users</span>
+                </a>
+                <a href="reports.html" class="menu-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="menu-item-text">Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <h5 class="mb-0"><i class="bi bi-sliders"></i> Capacity Configuration</h5>
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-bell" style="cursor: pointer; font-size: 1.2rem; color: #6c757d;"></i>
+                    <img id="userAvatar" src="" alt="User" class="avatar">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-wrapper">
+                <!-- Current Status -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-primary">
+                            <div class="stats-card-title">This Week</div>
+                            <div class="stats-card-value"><span id="weeklyOrders">0</span>/<span id="weeklyLimit">0</span></div>
+                            <div class="stats-card-subtitle" id="weeklyPercent">0% capacity</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-success">
+                            <div class="stats-card-title">Today</div>
+                            <div class="stats-card-value"><span id="dailyOrders">0</span>/<span id="dailyLimit">0</span></div>
+                            <div class="stats-card-subtitle" id="dailyPercent">0% capacity</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-warning">
+                            <div class="stats-card-title">Available Slots</div>
+                            <div class="stats-card-value" id="availableSlots">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-info">
+                            <div class="stats-card-title">Auto-Reject</div>
+                            <div class="stats-card-value"><span id="autoRejectStatus">OFF</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Global Capacity Settings -->
+                <div class="config-section">
+                    <h5 class="mb-4"><i class="bi bi-globe"></i> Global Capacity Limits</h5>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="capacity-input-group">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-calendar-week"></i> Max Orders Per Week
+                                </label>
+                                <input type="number" class="form-control" id="maxOrdersPerWeek"
+                                       value="100" min="1" onchange="updateCapacity()">
+                                <small class="text-muted mt-2 d-block">Total orders allowed system-wide per week</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="capacity-input-group">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-calendar-day"></i> Max Orders Per Day
+                                </label>
+                                <input type="number" class="form-control" id="maxOrdersPerDay"
+                                       value="20" min="1" onchange="updateCapacity()">
+                                <small class="text-muted mt-2 d-block">Maximum daily order processing capacity</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="capacity-input-group">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-anchor"></i> Max Per Port Per Week
+                                </label>
+                                <input type="number" class="form-control" id="maxOrdersPerPort"
+                                       value="30" min="1" onchange="updateCapacity()">
+                                <small class="text-muted mt-2 d-block">Weekly limit for each individual port</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-3">
+                        <button class="btn btn-primary" onclick="saveGlobalSettings()">
+                            <i class="bi bi-save"></i> Save Global Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Port-Specific Capacity -->
+                <div class="config-section">
+                    <h5 class="mb-4"><i class="bi bi-anchor"></i> Port-Specific Capacity</h5>
+                    <div id="portCapacityList">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Auto-Reject Rules -->
+                <div class="config-section">
+                    <h5 class="mb-4"><i class="bi bi-shield-x"></i> Auto-Reject Rules</h5>
+
+                    <div class="rule-card" id="rule1">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-2">
+                                    <i class="bi bi-calendar-week"></i> Weekly Capacity Exceeded
+                                </h6>
+                                <p class="mb-0 small text-muted">
+                                    Automatically reject new orders when weekly capacity limit is reached
+                                </p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoRejectWeekly" checked onchange="toggleRule(1)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="rule-card" id="rule2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-2">
+                                    <i class="bi bi-calendar-day"></i> Daily Capacity Exceeded
+                                </h6>
+                                <p class="mb-0 small text-muted">
+                                    Reject orders when daily processing capacity is maxed out
+                                </p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoRejectDaily" checked onchange="toggleRule(2)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="rule-card" id="rule3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-2">
+                                    <i class="bi bi-anchor"></i> Port Capacity Exceeded
+                                </h6>
+                                <p class="mb-0 small text-muted">
+                                    Reject orders for ports that have reached their weekly limit
+                                </p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoRejectPort" checked onchange="toggleRule(3)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning mt-4">
+                        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Important Note</h6>
+                        <p class="mb-0">When auto-reject rules are enabled, customers will receive an automatic notification explaining that capacity is currently unavailable. They will be encouraged to submit orders for a later date.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['admin']);
+        let currentCapacityConfig = mockData.capacityConfig ? { ...mockData.capacityConfig } : {
+            maxOrdersPerWeek: 100,
+            maxOrdersPerDay: 20,
+            maxOrdersPerPortPerWeek: 30
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            document.getElementById('userAvatar').src = currentUser.avatar;
+
+            // Load current config
+            document.getElementById('maxOrdersPerWeek').value = currentCapacityConfig.maxOrdersPerWeek || 100;
+            document.getElementById('maxOrdersPerDay').value = currentCapacityConfig.maxOrdersPerDay || 20;
+            document.getElementById('maxOrdersPerPort').value = currentCapacityConfig.maxOrdersPerPortPerWeek || 30;
+
+            updateCapacity();
+            displayPortCapacity();
+        }
+
+        function updateCapacity() {
+            currentCapacityConfig.maxOrdersPerWeek = parseInt(document.getElementById('maxOrdersPerWeek').value) || 100;
+            currentCapacityConfig.maxOrdersPerDay = parseInt(document.getElementById('maxOrdersPerDay').value) || 20;
+            currentCapacityConfig.maxOrdersPerPortPerWeek = parseInt(document.getElementById('maxOrdersPerPort').value) || 30;
+
+            // Calculate current usage (mock data - simulate real data)
+            const currentWeekOrders = 43;
+            const currentDayOrders = 7;
+
+            const weeklyPercent = (currentWeekOrders / currentCapacityConfig.maxOrdersPerWeek * 100).toFixed(1);
+            const dailyPercent = (currentDayOrders / currentCapacityConfig.maxOrdersPerDay * 100).toFixed(1);
+            const availableWeekly = currentCapacityConfig.maxOrdersPerWeek - currentWeekOrders;
+            const availableDaily = currentCapacityConfig.maxOrdersPerDay - currentDayOrders;
+
+            const weeklyOrdersEl = document.getElementById('weeklyOrders');
+            const weeklyLimitEl = document.getElementById('weeklyLimit');
+            const weeklyPercentEl = document.getElementById('weeklyPercent');
+            const dailyOrdersEl = document.getElementById('dailyOrders');
+            const dailyLimitEl = document.getElementById('dailyLimit');
+            const dailyPercentEl = document.getElementById('dailyPercent');
+            const availableSlotsEl = document.getElementById('availableSlots');
+            const autoRejectStatusEl = document.getElementById('autoRejectStatus');
+
+            if (weeklyOrdersEl) weeklyOrdersEl.textContent = currentWeekOrders;
+            if (weeklyLimitEl) weeklyLimitEl.textContent = currentCapacityConfig.maxOrdersPerWeek;
+            if (weeklyPercentEl) weeklyPercentEl.textContent = weeklyPercent + '% capacity';
+
+            if (dailyOrdersEl) dailyOrdersEl.textContent = currentDayOrders;
+            if (dailyLimitEl) dailyLimitEl.textContent = currentCapacityConfig.maxOrdersPerDay;
+            if (dailyPercentEl) dailyPercentEl.textContent = dailyPercent + '% capacity';
+
+            if (availableSlotsEl) availableSlotsEl.textContent = Math.min(availableWeekly, availableDaily);
+
+            // Update auto-reject status
+            const weeklyCheckbox = document.getElementById('autoRejectWeekly');
+            const dailyCheckbox = document.getElementById('autoRejectDaily');
+            const portCheckbox = document.getElementById('autoRejectPort');
+
+            const anyRuleActive = (weeklyCheckbox && weeklyCheckbox.checked) ||
+                                 (dailyCheckbox && dailyCheckbox.checked) ||
+                                 (portCheckbox && portCheckbox.checked);
+
+            if (autoRejectStatusEl) autoRejectStatusEl.textContent = anyRuleActive ? 'ON' : 'OFF';
+        }
+
+        function displayPortCapacity() {
+            const portCapacityList = document.getElementById('portCapacityList');
+
+            portCapacityList.innerHTML = mockData.ports.map(port => {
+                const city = dataQuery.getCityById(port.cityId);
+                const currentLoad = Math.floor(Math.random() * currentCapacityConfig.maxOrdersPerPortPerWeek);
+                const usagePercent = (currentLoad / currentCapacityConfig.maxOrdersPerPortPerWeek * 100);
+                const usageClass = usagePercent > 80 ? 'danger' : usagePercent > 60 ? 'warning' : '';
+
+                return `
+                    <div class="port-capacity-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">${port.name}</h6>
+                                <small class="text-muted">${city.name} - ${port.code}</small>
+                            </div>
+                            <span class="badge ${usagePercent > 80 ? 'bg-danger' : usagePercent > 60 ? 'bg-warning' : 'bg-success'}">
+                                ${currentLoad} / ${currentCapacityConfig.maxOrdersPerPortPerWeek}
+                            </span>
+                        </div>
+                        <div class="usage-indicator">
+                            <div class="usage-bar">
+                                <div class="usage-fill ${usageClass}" style="width: ${usagePercent}%">
+                                    ${usagePercent.toFixed(0)}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveGlobalSettings() {
+            updateCapacity();
+            notification.showToast('Global capacity settings saved successfully', 'success');
+            displayPortCapacity();
+        }
+
+        function toggleRule(ruleId) {
+            const ruleCard = document.getElementById(`rule${ruleId}`);
+            const checkbox = ruleCard.querySelector('input[type="checkbox"]');
+
+            if (checkbox.checked) {
+                ruleCard.classList.add('active');
+                ruleCard.style.background = '#d1e7dd';
+                ruleCard.style.borderColor = '#198754';
+            } else {
+                ruleCard.classList.remove('active');
+                ruleCard.style.background = '#fff3cd';
+                ruleCard.style.borderColor = '#ffc107';
+            }
+
+            updateCapacity();
+            notification.showToast(`Rule ${ruleId} ${checkbox.checked ? 'enabled' : 'disabled'}`, 'info');
+        }
+
+        // Initialize rule states
+        document.querySelectorAll('.rule-card').forEach((card, index) => {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            if (checkbox && checkbox.checked) {
+                card.classList.add('active');
+                card.style.background = '#d1e7dd';
+                card.style.borderColor = '#198754';
+            }
+        });
+    </script>
+</body>
+</html>

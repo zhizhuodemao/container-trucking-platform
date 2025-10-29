@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Login - Container Logistics Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #212529 0%, #495057 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .mobile-frame {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .mobile-header {
+            background: linear-gradient(135deg, #212529 0%, #495057 100%);
+            color: white;
+            padding: 50px 30px 30px 30px;
+            text-align: center;
+        }
+
+        .mobile-header i {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .mobile-header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .mobile-header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .mobile-body {
+            padding: 40px 30px;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-control {
+            padding: 12px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: #212529;
+            box-shadow: 0 0 0 0.25rem rgba(33, 37, 41, 0.15);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #212529;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-login:hover {
+            background: #495057;
+            transform: translateY(-1px);
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+
+        .demo-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .demo-section h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .driver-option {
+            padding: 12px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .driver-option:hover {
+            border-color: #212529;
+            background: #f8f9fa;
+        }
+
+        .driver-option .name {
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .driver-option .info {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-frame">
+        <div class="mobile-header">
+            <a href="../index.html" style="position: absolute; top: 20px; left: 20px; color: white; text-decoration: none; font-size: 0.85rem; opacity: 0.9;">
+                <i class="bi bi-arrow-left"></i> Home
+            </a>
+            <i class="bi bi-truck"></i>
+            <h2>Driver Mobile App</h2>
+            <p>Task Management Portal</p>
+        </div>
+
+        <div class="mobile-body">
+            <div id="alertContainer"></div>
+
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-person"></i>
+                        Username
+                    </label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-lock"></i>
+                        Password
+                    </label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <div class="demo-section">
+                <h5>Quick Select Driver</h5>
+
+                <div class="driver-option" onclick="fillLogin('driver1', 'driv123')">
+                    <div class="name">
+                        <i class="bi bi-truck"></i>
+                        Robert Brown
+                    </div>
+                    <div class="info">New York | TRK-001 | Rating: 4.8⭐</div>
+                </div>
+
+                <div class="driver-option" onclick="fillLogin('driver2', 'driv123')">
+                    <div class="name">
+                        <i class="bi bi-truck"></i>
+                        James Wilson
+                    </div>
+                    <div class="info">New York | TRK-002 | Rating: 4.6⭐</div>
+                </div>
+
+                <div class="driver-option" onclick="fillLogin('driver3', 'driv123')">
+                    <div class="name">
+                        <i class="bi bi-truck"></i>
+                        Carlos Martinez
+                    </div>
+                    <div class="info">Los Angeles | TRK-101 | Rating: 4.9⭐</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../shared/data/mockData.js"></script>
+    <script src="../shared/js/utils.js"></script>
+    <script>
+        function fillLogin(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+        }
+
+        function showAlert(message, type = 'danger') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert" style="padding: 10px 12px; font-size: 0.9rem;">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" style="font-size: 0.8rem;"></button>
+                </div>
+            `;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const result = auth.login(username, password);
+
+            if (result.success) {
+                const user = result.user;
+
+                if (user.role !== 'driver') {
+                    showAlert('Unauthorized access. This portal is for driver accounts only.');
+                    auth.logout();
+                    return;
+                }
+
+                showAlert('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'pages/tasks.html';
+                }, 1000);
+            } else {
+                showAlert(result.message);
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

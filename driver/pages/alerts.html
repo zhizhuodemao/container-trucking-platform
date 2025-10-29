@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts - Driver App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+        }
+
+        .mobile-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-header {
+            background: linear-gradient(135deg, #212529 0%, #495057 100%);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.15);
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mark-all-read {
+            font-size: 0.875rem;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            border: none;
+            color: white;
+        }
+
+        .alert-tabs {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            overflow-x: auto;
+        }
+
+        .alert-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .alert-tab {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .alert-tab.active {
+            background: white;
+            color: #212529;
+        }
+
+        .mobile-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .alert-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            border-left: 4px solid #6c757d;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .alert-card:active {
+            transform: scale(0.98);
+        }
+
+        .alert-card.unread {
+            background: #f8f9fa;
+            border-left-color: #dc3545;
+        }
+
+        .alert-card.urgent {
+            border-left-color: #dc3545;
+        }
+
+        .alert-card.info {
+            border-left-color: #0dcaf0;
+        }
+
+        .alert-card.success {
+            border-left-color: #198754;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .alert-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-right: 12px;
+        }
+
+        .alert-icon.urgent {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+        .alert-icon.info {
+            background: #cff4fc;
+            color: #0dcaf0;
+        }
+
+        .alert-icon.success {
+            background: #d1e7dd;
+            color: #198754;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .unread-dot {
+            width: 8px;
+            height: 8px;
+            background: #dc3545;
+            border-radius: 50%;
+        }
+
+        .alert-message {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .alert-time {
+            font-size: 0.75rem;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .alert-action-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .alert-action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .alert-action-btn.primary {
+            background: #212529;
+            color: white;
+            border-color: #212529;
+        }
+
+        .mobile-bottom-nav {
+            display: flex;
+            background: white;
+            border-top: 1px solid #dee2e6;
+            padding: 8px;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            color: #6c757d;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+
+        .nav-item .label {
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #212529;
+            background: #f8f9fa;
+        }
+
+        .badge-count {
+            position: absolute;
+            top: 4px;
+            right: 20%;
+            background: #dc3545;
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            opacity: 0.3;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="mobile-header">
+            <div class="header-title">
+                <div>
+                    <i class="bi bi-bell"></i>
+                    Notifications
+                </div>
+                <button class="mark-all-read" onclick="markAllRead()">
+                    <i class="bi bi-check-all"></i> Mark All Read
+                </button>
+            </div>
+            <div class="alert-tabs" id="alertTabs">
+                <!-- Dynamic tabs -->
+            </div>
+        </div>
+
+        <div class="mobile-body" id="alertsList">
+            <!-- Dynamic content -->
+        </div>
+
+        <div class="mobile-bottom-nav">
+            <a href="tasks.html" class="nav-item">
+                <i class="bi bi-list-task"></i>
+                <span class="label">Tasks</span>
+            </a>
+            <a href="navigate.html" class="nav-item">
+                <i class="bi bi-compass"></i>
+                <span class="label">Navigate</span>
+            </a>
+            <a href="alerts.html" class="nav-item active">
+                <i class="bi bi-bell"></i>
+                <span class="label">Alerts</span>
+                <span class="badge-count" id="unreadCount" style="display: none;"></span>
+            </a>
+            <a href="profile.html" class="nav-item">
+                <i class="bi bi-person-circle"></i>
+                <span class="label">Profile</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['driver']);
+        let allAlerts = [];
+        let filteredAlerts = [];
+        let selectedType = 'all';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            generateAlerts();
+            loadAlertTabs();
+            displayAlerts();
+            updateUnreadCount();
+        }
+
+        function generateAlerts() {
+            // Generate mock alerts for the driver
+            const driverTasks = mockData.containers.filter(c => c.assignedDriverId === currentUser.id);
+
+            allAlerts = [
+                {
+                    id: 'alert_1',
+                    type: 'urgent',
+                    title: 'Urgent: Container Delay',
+                    message: 'Container MSCU1234567 is delayed at customs. Contact dispatcher immediately.',
+                    timestamp: new Date(Date.now() - 30 * 60 * 1000), // 30 min ago
+                    read: false,
+                    containerId: 'MSCU1234567',
+                    actionable: true
+                },
+                {
+                    id: 'alert_2',
+                    type: 'info',
+                    title: 'New Task Assigned',
+                    message: 'You have been assigned a new pickup task for container HLCU3456789.',
+                    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+                    read: false,
+                    containerId: 'HLCU3456789',
+                    actionable: true
+                },
+                {
+                    id: 'alert_3',
+                    type: 'success',
+                    title: 'Task Completed',
+                    message: 'Container OOLU5678901 has been successfully delivered. Great job!',
+                    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
+                    read: true,
+                    containerId: 'OOLU5678901',
+                    actionable: false
+                },
+                {
+                    id: 'alert_4',
+                    type: 'info',
+                    title: 'Route Update',
+                    message: 'Your delivery route has been optimized. Check the navigation for updated directions.',
+                    timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
+                    read: true,
+                    actionable: false
+                },
+                {
+                    id: 'alert_5',
+                    type: 'urgent',
+                    title: 'Weather Alert',
+                    message: 'Heavy rain expected in your delivery area. Drive safely and expect delays.',
+                    timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
+                    read: true,
+                    actionable: false
+                },
+                {
+                    id: 'alert_6',
+                    type: 'info',
+                    title: 'Schedule Change',
+                    message: 'Your pickup time for tomorrow has been moved from 9:00 AM to 10:30 AM.',
+                    timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1 day ago
+                    read: true,
+                    actionable: false
+                },
+                {
+                    id: 'alert_7',
+                    type: 'success',
+                    title: 'Payment Processed',
+                    message: 'Your payment for this week has been processed successfully.',
+                    timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+                    read: true,
+                    actionable: false
+                }
+            ];
+
+            filteredAlerts = [...allAlerts];
+        }
+
+        function loadAlertTabs() {
+            const alertTabs = document.getElementById('alertTabs');
+            const tabs = [
+                { value: 'all', label: 'All', icon: 'grid' },
+                { value: 'urgent', label: 'Urgent', icon: 'exclamation-triangle' },
+                { value: 'info', label: 'Info', icon: 'info-circle' },
+                { value: 'unread', label: 'Unread', icon: 'envelope' }
+            ];
+
+            alertTabs.innerHTML = tabs.map(tab => `
+                <button class="alert-tab ${tab.value === 'all' ? 'active' : ''}" onclick="filterAlerts('${tab.value}')">
+                    <i class="bi bi-${tab.icon}"></i> ${tab.label}
+                </button>
+            `).join('');
+        }
+
+        function filterAlerts(type) {
+            selectedType = type;
+
+            // Update active tab
+            document.querySelectorAll('.alert-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.closest('.alert-tab').classList.add('active');
+
+            // Filter alerts
+            if (type === 'all') {
+                filteredAlerts = [...allAlerts];
+            } else if (type === 'unread') {
+                filteredAlerts = allAlerts.filter(a => !a.read);
+            } else {
+                filteredAlerts = allAlerts.filter(a => a.type === type);
+            }
+
+            displayAlerts();
+        }
+
+        function displayAlerts() {
+            const alertsList = document.getElementById('alertsList');
+
+            if (filteredAlerts.length === 0) {
+                alertsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-bell-slash"></i>
+                        <h5>No Alerts</h5>
+                        <p>You're all caught up!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            alertsList.innerHTML = filteredAlerts.map(alert => {
+                const iconClass = alert.type;
+                const icon = getAlertIcon(alert.type);
+
+                return `
+                    <div class="alert-card ${alert.read ? '' : 'unread'} ${alert.type}" onclick="markAsRead('${alert.id}')">
+                        <div class="alert-header">
+                            <div class="alert-icon ${iconClass}">
+                                <i class="bi bi-${icon}"></i>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-title">
+                                    ${!alert.read ? '<span class="unread-dot"></span>' : ''}
+                                    ${alert.title}
+                                </div>
+                                <div class="alert-message">${alert.message}</div>
+                                <div class="alert-time">
+                                    <i class="bi bi-clock"></i>
+                                    ${getTimeAgo(alert.timestamp)}
+                                </div>
+                            </div>
+                        </div>
+                        ${alert.actionable ? `
+                            <div class="alert-actions">
+                                <button class="alert-action-btn primary" onclick="event.stopPropagation(); handleAlertAction('${alert.id}', '${alert.containerId}')">
+                                    <i class="bi bi-arrow-right"></i> View Task
+                                </button>
+                                <button class="alert-action-btn" onclick="event.stopPropagation(); dismissAlert('${alert.id}')">
+                                    <i class="bi bi-x"></i> Dismiss
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getAlertIcon(type) {
+            const icons = {
+                urgent: 'exclamation-triangle-fill',
+                info: 'info-circle-fill',
+                success: 'check-circle-fill'
+            };
+            return icons[type] || 'bell-fill';
+        }
+
+        function getTimeAgo(timestamp) {
+            const now = new Date();
+            const diff = now - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return 'Just now';
+            if (minutes < 60) return `${minutes} min ago`;
+            if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+            return `${days} day${days > 1 ? 's' : ''} ago`;
+        }
+
+        function markAsRead(alertId) {
+            const alert = allAlerts.find(a => a.id === alertId);
+            if (alert) {
+                alert.read = true;
+                displayAlerts();
+                updateUnreadCount();
+            }
+        }
+
+        function markAllRead() {
+            allAlerts.forEach(alert => alert.read = true);
+            displayAlerts();
+            updateUnreadCount();
+            notification.showToast('All alerts marked as read', 'success');
+        }
+
+        function dismissAlert(alertId) {
+            const index = allAlerts.findIndex(a => a.id === alertId);
+            if (index > -1) {
+                allAlerts.splice(index, 1);
+                filterAlerts(selectedType);
+                updateUnreadCount();
+                notification.showToast('Alert dismissed', 'info');
+            }
+        }
+
+        function handleAlertAction(alertId, containerId) {
+            markAsRead(alertId);
+            window.location.href = `tasks.html?containerId=${containerId}`;
+        }
+
+        function updateUnreadCount() {
+            const unreadCount = allAlerts.filter(a => !a.read).length;
+            const badge = document.getElementById('unreadCount');
+
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

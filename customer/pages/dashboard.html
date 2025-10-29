@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Container Logistics Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="../../shared/css/common.css" rel="stylesheet">
+    <style>
+        .customer-header {
+            background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+            color: white;
+            padding: 40px 24px;
+            margin: -24px -24px 24px -24px;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .customer-profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .customer-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.2);
+        }
+
+        .customer-name {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .customer-rating {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .rating-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.875rem;
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #dee2e6;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .action-card:hover {
+            border-color: #198754;
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        }
+
+        .action-card i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: #198754;
+        }
+
+        .action-card .title {
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border-left: 4px solid #198754;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-number {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .container-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .container-tag {
+            background: #f8f9fa;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="bi bi-person-circle"></i>
+                    <span class="sidebar-logo-text">Customer Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+                <a href="dashboard.html" class="menu-item active">
+                    <i class="bi bi-house-door"></i>
+                    <span class="menu-item-text">Dashboard</span>
+                </a>
+                <a href="quote.html" class="menu-item">
+                    <i class="bi bi-calculator"></i>
+                    <span class="menu-item-text">Get Quote</span>
+                </a>
+                <a href="orders.html" class="menu-item">
+                    <i class="bi bi-cart"></i>
+                    <span class="menu-item-text">My Orders</span>
+                </a>
+                <a href="tracking.html" class="menu-item">
+                    <i class="bi bi-geo-alt"></i>
+                    <span class="menu-item-text">Track Container</span>
+                </a>
+                <a href="history.html" class="menu-item">
+                    <i class="bi bi-clock-history"></i>
+                    <span class="menu-item-text">History</span>
+                </a>
+                <div class="menu-divider"></div>
+                <a href="#" class="menu-item" onclick="auth.logout()">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span class="menu-item-text">Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content" id="mainContent">
+            <div class="content-wrapper">
+                <div class="customer-header">
+                    <div class="customer-profile">
+                        <img id="customerAvatar" src="" alt="Customer" class="customer-avatar">
+                        <div>
+                            <h1 class="customer-name" id="customerName"></h1>
+                            <div class="customer-rating">
+                                <div class="rating-badge">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span id="customerScore">0</span> Rating
+                                </div>
+                                <div class="rating-badge">
+                                    <i class="bi bi-tag-fill"></i>
+                                    <span id="customerDiscount">0</span>% Discount
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <h5 class="mb-3"><i class="bi bi-lightning-fill"></i> Quick Actions</h5>
+                <div class="quick-actions-grid">
+                    <a href="quote.html" class="action-card">
+                        <i class="bi bi-plus-circle"></i>
+                        <div class="title">New Quote</div>
+                    </a>
+                    <a href="orders.html" class="action-card">
+                        <i class="bi bi-search"></i>
+                        <div class="title">View Orders</div>
+                    </a>
+                    <a href="tracking.html" class="action-card">
+                        <i class="bi bi-geo-alt"></i>
+                        <div class="title">Track Container</div>
+                    </a>
+                    <a href="history.html" class="action-card">
+                        <i class="bi bi-receipt"></i>
+                        <div class="title">Transaction History</div>
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-primary">
+                            <div class="stats-card-title">Total Orders</div>
+                            <div class="stats-card-value" id="totalOrders">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-success">
+                            <div class="stats-card-title">Active Orders</div>
+                            <div class="stats-card-value" id="activeOrders">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-info">
+                            <div class="stats-card-title">Completed</div>
+                            <div class="stats-card-value" id="completedOrders">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card border-left-warning">
+                            <div class="stats-card-title">Total Spent</div>
+                            <div class="stats-card-value" id="totalSpent">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Orders -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-truck"></i>
+                            Active Orders
+                        </h5>
+                    </div>
+                    <div class="card-body" id="activeOrdersList">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['customer']);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            // Display customer info
+            document.getElementById('customerName').textContent = currentUser.name;
+            document.getElementById('customerAvatar').src = currentUser.avatar;
+            document.getElementById('customerScore').textContent = currentUser.rating;
+            document.getElementById('customerDiscount').textContent = (currentUser.discount * 100).toFixed(0);
+
+            // Get customer orders
+            const myOrders = dataFilter.filterOrders(mockData.orders, currentUser);
+
+            // Calculate statistics
+            const activeOrders = myOrders.filter(o => o.status === 'in_progress' || o.status === 'confirmed');
+            const completedOrders = myOrders.filter(o => o.status === 'completed');
+            const totalSpent = myOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+
+            document.getElementById('totalOrders').textContent = myOrders.length;
+            document.getElementById('activeOrders').textContent = activeOrders.length;
+            document.getElementById('completedOrders').textContent = completedOrders.length;
+            document.getElementById('totalSpent').textContent = formatter.formatCurrency(totalSpent);
+
+            // Display active orders
+            displayActiveOrders(activeOrders);
+        }
+
+        function displayActiveOrders(orders) {
+            const container = document.getElementById('activeOrdersList');
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>No active orders</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => {
+                const port = dataQuery.getPortById(order.portId);
+                const city = dataQuery.getCityById(order.cityId);
+                const containers = dataQuery.getContainersByOrderId(order.id);
+                const statusInfo = mockData.orderStatuses[order.status];
+
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-number">${order.orderNumber}</div>
+                                <div class="text-muted small mt-1">
+                                    Vessel: ${order.vesselName} | ${city.name}
+                                </div>
+                            </div>
+                            <span class="badge" style="background-color: ${statusInfo.color};">
+                                <i class="bi bi-${getBootstrapIcon(statusInfo.icon)}"></i> ${statusInfo.label}
+                            </span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted">Port</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-anchor"></i> ${port.name}
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted">ETA</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-calendar"></i> ${formatter.formatDate(order.eta)}
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted">Delivery Address</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-geo-alt"></i> ${order.deliveryAddress.substring(0, 40)}...
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted">Order Amount</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-currency-dollar"></i> ${formatter.formatCurrency(order.totalAmount)}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="container-tags">
+                            ${containers.map(c => {
+                                const containerStatus = mockData.containerStatuses[c.status];
+                                return `
+                                    <div class="container-tag">
+                                        <i class="bi bi-box-seam"></i>
+                                        ${c.id}
+                                        <span class="badge" style="background-color: ${containerStatus.color}; font-size: 0.7rem;">
+                                            ${containerStatus.label}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${order.notes ? `
+                            <div class="alert alert-info mt-3 mb-0">
+                                <strong>Notes:</strong> ${order.notes}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getBootstrapIcon(materialIcon) {
+            const iconMap = {
+                'pending': 'clock',
+                'confirmed': 'check-circle',
+                'in_progress': 'truck',
+                'completed': 'check-all',
+                'cancelled': 'x-circle'
+            };
+            return iconMap[materialIcon] || 'circle';
+        }
+    </script>
+</body>
+</html>

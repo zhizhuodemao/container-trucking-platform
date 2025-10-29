@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Driver App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+        }
+
+        .mobile-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #212529 0%, #495057 100%);
+            color: white;
+            padding: 40px 20px 30px 20px;
+            text-align: center;
+        }
+
+        .profile-avatar-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.2);
+        }
+
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #212529;
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .profile-role {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            padding: 20px;
+            background: white;
+            margin: -20px 16px 16px 16px;
+            border-radius: 12px;
+            box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .mobile-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-label i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .info-value {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #212529;
+        }
+
+        .action-list {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            margin-bottom: 16px;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .action-item:last-child {
+            border-bottom: none;
+        }
+
+        .action-item:active {
+            background: #f8f9fa;
+        }
+
+        .action-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .action-icon.primary {
+            background: #e7f1ff;
+            color: #0d6efd;
+        }
+
+        .action-icon.success {
+            background: #d1e7dd;
+            color: #198754;
+        }
+
+        .action-icon.warning {
+            background: #fff3cd;
+            color: #ffc107;
+        }
+
+        .action-icon.danger {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+        .action-icon.dark {
+            background: #e9ecef;
+            color: #212529;
+        }
+
+        .action-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .action-title {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #212529;
+        }
+
+        .action-subtitle {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: #dee2e6;
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #198754;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            left: 24px;
+        }
+
+        .mobile-bottom-nav {
+            display: flex;
+            background: white;
+            border-top: 1px solid #dee2e6;
+            padding: 8px;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            color: #6c757d;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-radius: 8px;
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+
+        .nav-item .label {
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #212529;
+            background: #f8f9fa;
+        }
+
+        .logout-section {
+            padding: 16px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 14px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="profile-header">
+            <div class="profile-avatar-container">
+                <img id="profileAvatar" src="" alt="Driver" class="profile-avatar">
+                <button class="avatar-edit-btn">
+                    <i class="bi bi-camera"></i>
+                </button>
+            </div>
+            <div class="profile-name" id="driverName"></div>
+            <div class="profile-role">
+                <i class="bi bi-truck"></i>
+                <span>Professional Driver</span>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-value" id="completedTasks">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="activeTasks">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="driverRating">0.0</div>
+                <div class="stat-label">Rating</div>
+            </div>
+        </div>
+
+        <div class="mobile-body">
+            <!-- Personal Information -->
+            <div class="section-title">Personal Information</div>
+            <div class="profile-card">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-person"></i>
+                        Name
+                    </div>
+                    <div class="info-value" id="driverNameInfo"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-envelope"></i>
+                        Email
+                    </div>
+                    <div class="info-value" id="driverEmail"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-telephone"></i>
+                        Phone
+                    </div>
+                    <div class="info-value" id="driverPhone"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-truck"></i>
+                        Truck Number
+                    </div>
+                    <div class="info-value" id="truckNumber"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="bi bi-geo-alt"></i>
+                        City
+                    </div>
+                    <div class="info-value" id="driverCity"></div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section-title">Quick Actions</div>
+            <div class="action-list">
+                <a href="#" class="action-item" onclick="event.preventDefault(); notification.showToast('Edit profile feature', 'info')">
+                    <div class="action-left">
+                        <div class="action-icon primary">
+                            <i class="bi bi-pencil"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Edit Profile</div>
+                            <div class="action-subtitle">Update your information</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="#" class="action-item" onclick="event.preventDefault(); notification.showToast('Work history feature', 'info')">
+                    <div class="action-left">
+                        <div class="action-icon success">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Work History</div>
+                            <div class="action-subtitle">View past deliveries</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="#" class="action-item" onclick="event.preventDefault(); notification.showToast('Earnings feature', 'info')">
+                    <div class="action-left">
+                        <div class="action-icon warning">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Earnings</div>
+                            <div class="action-subtitle">View payment details</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+
+            <!-- Settings -->
+            <div class="section-title">Settings</div>
+            <div class="action-list">
+                <div class="action-item" onclick="toggleNotifications()">
+                    <div class="action-left">
+                        <div class="action-icon primary">
+                            <i class="bi bi-bell"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Notifications</div>
+                            <div class="action-subtitle">Push notifications</div>
+                        </div>
+                    </div>
+                    <div class="toggle-switch active" id="notificationToggle"></div>
+                </div>
+                <div class="action-item" onclick="toggleLocation()">
+                    <div class="action-left">
+                        <div class="action-icon success">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Location Services</div>
+                            <div class="action-subtitle">GPS tracking</div>
+                        </div>
+                    </div>
+                    <div class="toggle-switch active" id="locationToggle"></div>
+                </div>
+                <a href="#" class="action-item" onclick="event.preventDefault(); notification.showToast('Language settings', 'info')">
+                    <div class="action-left">
+                        <div class="action-icon dark">
+                            <i class="bi bi-translate"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Language</div>
+                            <div class="action-subtitle">English</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+
+            <!-- Support -->
+            <div class="section-title">Support</div>
+            <div class="action-list">
+                <a href="#" class="action-item" onclick="event.preventDefault(); notification.showToast('Help center feature', 'info')">
+                    <div class="action-left">
+                        <div class="action-icon primary">
+                            <i class="bi bi-question-circle"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Help Center</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="#" class="action-item" onclick="event.preventDefault(); notification.showToast('Contact support feature', 'info')">
+                    <div class="action-left">
+                        <div class="action-icon success">
+                            <i class="bi bi-headset"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">Contact Support</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="#" class="action-item" onclick="event.preventDefault(); notification.showToast('About feature', 'info')">
+                    <div class="action-left">
+                        <div class="action-icon dark">
+                            <i class="bi bi-info-circle"></i>
+                        </div>
+                        <div class="action-text">
+                            <div class="action-title">About</div>
+                            <div class="action-subtitle">Version 1.0.0</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+
+            <!-- Logout -->
+            <div class="logout-section">
+                <button class="logout-btn" onclick="handleLogout()">
+                    <i class="bi bi-box-arrow-left"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <div class="mobile-bottom-nav">
+            <a href="tasks.html" class="nav-item">
+                <i class="bi bi-list-task"></i>
+                <span class="label">Tasks</span>
+            </a>
+            <a href="navigate.html" class="nav-item">
+                <i class="bi bi-compass"></i>
+                <span class="label">Navigate</span>
+            </a>
+            <a href="alerts.html" class="nav-item">
+                <i class="bi bi-bell"></i>
+                <span class="label">Alerts</span>
+            </a>
+            <a href="profile.html" class="nav-item active">
+                <i class="bi bi-person-circle"></i>
+                <span class="label">Profile</span>
+            </a>
+        </div>
+    </div>
+
+    <script src="../../shared/data/mockData.js"></script>
+    <script src="../../shared/js/utils.js"></script>
+    <script>
+        const currentUser = auth.requireAuth(['driver']);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            // Load profile info
+            document.getElementById('profileAvatar').src = currentUser.avatar;
+            document.getElementById('driverName').textContent = currentUser.name;
+            document.getElementById('driverNameInfo').textContent = currentUser.name;
+            document.getElementById('driverEmail').textContent = currentUser.email;
+            document.getElementById('driverPhone').textContent = currentUser.phone;
+            document.getElementById('truckNumber').textContent = currentUser.truckNumber || 'N/A';
+
+            // Get city info
+            const city = dataQuery.getCityById(currentUser.cityId);
+            document.getElementById('driverCity').textContent = city ? city.name : 'N/A';
+
+            // Calculate statistics
+            const allContainers = mockData.containers.filter(c => c.assignedDriverId === currentUser.id);
+            const completedTasks = allContainers.filter(c => c.status === 'returned' || c.status === 'unloaded').length;
+            const activeTasks = allContainers.filter(c => c.status === 'picked_up' || c.status === 'in_transit').length;
+
+            document.getElementById('completedTasks').textContent = currentUser.completedTasks || completedTasks;
+            document.getElementById('activeTasks').textContent = activeTasks;
+            document.getElementById('driverRating').textContent = '4.8'; // Mock rating
+        }
+
+        function toggleNotifications() {
+            const toggle = document.getElementById('notificationToggle');
+            toggle.classList.toggle('active');
+            const isActive = toggle.classList.contains('active');
+            notification.showToast(isActive ? 'Notifications enabled' : 'Notifications disabled', 'success');
+        }
+
+        function toggleLocation() {
+            const toggle = document.getElementById('locationToggle');
+            toggle.classList.toggle('active');
+            const isActive = toggle.classList.contains('active');
+            notification.showToast(isActive ? 'Location services enabled' : 'Location services disabled', 'success');
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                auth.logout();
+            }
+        }
+    </script>
+</body>
+</html>

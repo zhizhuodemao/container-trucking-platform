@@ -246,21 +246,24 @@
                         </div>
 
                         <div class="col-md-6">
-                            <h6 class="mb-3">Price Lock Rules</h6>
+                            <h6 class="mb-3">Discount System</h6>
                             <div class="alert alert-info">
-                                <h6 class="alert-heading"><i class="bi bi-lock"></i> Permanent Price Lock</h6>
-                                <p class="mb-2">Once a price is quoted for a specific customer and delivery address, that price is <strong>permanently locked</strong> for all future orders to the same address.</p>
+                                <h6 class="alert-heading"><i class="bi bi-percent"></i> Dual Discount System</h6>
+                                <p class="mb-2"><strong>Step 1: Customer Discount (System Auto)</strong></p>
+                                <p class="mb-2 small">Based on customer rating tier, automatically applied to all quotes.</p>
+                                <p class="mb-2"><strong>Step 2: Manual Discount (Admin Control)</strong></p>
+                                <p class="mb-2 small">Additional discount (0-50%) can be applied by admin for special cases.</p>
                                 <hr>
-                                <p class="mb-0"><small><i class="bi bi-info-circle"></i> This ensures price consistency and builds customer trust.</small></p>
+                                <p class="mb-0"><small><i class="bi bi-info-circle"></i> Formula: Final Price = Base Price × (1 - Customer Discount) × (1 - Manual Discount)</small></p>
                             </div>
 
                             <div class="alert alert-warning">
                                 <h6 class="alert-heading"><i class="bi bi-calculator"></i> Base Price Calculation</h6>
                                 <ul class="mb-0">
-                                    <li>Distance-based pricing</li>
-                                    <li>Port pickup fees</li>
-                                    <li>Fuel surcharges</li>
-                                    <li>Customer tier discount applied</li>
+                                    <li>Distance-based pricing ($50/km)</li>
+                                    <li>Container type multiplier</li>
+                                    <li>Port pickup fees included</li>
+                                    <li>Fuel surcharges applied</li>
                                 </ul>
                             </div>
                         </div>
@@ -393,14 +396,37 @@
                                     <span>
                                         Customer Discount
                                         <span class="badge bg-primary ms-2">${discountPercent}%</span>
+                                        <small class="text-muted ms-2">(System Auto)</small>
                                     </span>
                                     <span class="text-danger">-${formatter.formatCurrency(quote.basePrice * quote.discount)}</span>
+                                </div>
+                            ` : ''}
+                            ${quote.discount > 0 ? `
+                                <div class="price-row">
+                                    <span>Price After Customer Discount</span>
+                                    <span>${formatter.formatCurrency(Math.round(quote.basePrice * (1 - quote.discount)))}</span>
+                                </div>
+                            ` : ''}
+                            ${quote.manualDiscount && quote.manualDiscount > 0 ? `
+                                <div class="price-row">
+                                    <span>
+                                        Manual Discount
+                                        <span class="badge bg-warning text-dark ms-2">${(quote.manualDiscount * 100).toFixed(0)}%</span>
+                                        <small class="text-muted ms-2">(Admin Approved)</small>
+                                    </span>
+                                    <span class="text-danger">-${formatter.formatCurrency(Math.round(quote.basePrice * (1 - quote.discount) * quote.manualDiscount))}</span>
                                 </div>
                             ` : ''}
                             <div class="price-row">
                                 <span>Final Price</span>
                                 <span class="text-success">${formatter.formatCurrency(quote.finalPrice)}</span>
                             </div>
+                            ${(quote.discount > 0 || (quote.manualDiscount && quote.manualDiscount > 0)) ? `
+                                <div class="price-row" style="border-top: none; border-bottom: 1px solid #dee2e6; font-weight: normal; font-size: 0.9rem; margin-top: 0; padding-top: 0;">
+                                    <span class="text-muted">Total Savings</span>
+                                    <span class="text-danger">${formatter.formatCurrency(quote.basePrice - quote.finalPrice)} (${(((quote.basePrice - quote.finalPrice) / quote.basePrice) * 100).toFixed(1)}%)</span>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
                 `;

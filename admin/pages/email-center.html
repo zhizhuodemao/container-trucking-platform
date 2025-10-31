@@ -286,6 +286,41 @@
                     </div>
                 </div>
 
+                <!-- Email-Container Query Tool -->
+                <div class="filter-section">
+                    <h5 class="mb-3"><i class="bi bi-search"></i> Email ↔ Container Query Tool</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-envelope"></i> Search Containers by Email
+                            </label>
+                            <div class="input-group">
+                                <input type="text" id="emailSearchInput" class="form-control"
+                                       placeholder="Enter customer email address...">
+                                <button class="btn btn-primary" onclick="searchByEmail()">
+                                    <i class="bi bi-search"></i> Search
+                                </button>
+                            </div>
+                            <small class="text-muted">Find all containers belonging to a customer</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-box-seam"></i> Search Customer by Container ID
+                            </label>
+                            <div class="input-group">
+                                <input type="text" id="containerSearchInput" class="form-control"
+                                       placeholder="Enter container ID (e.g., MSCU1234567)...">
+                                <button class="btn btn-primary" onclick="searchByContainerId()">
+                                    <i class="bi bi-search"></i> Search
+                                </button>
+                            </div>
+                            <small class="text-muted">Find customer contact information by container</small>
+                        </div>
+                    </div>
+                    <!-- Query Results -->
+                    <div id="queryResults" class="mt-3"></div>
+                </div>
+
                 <!-- Filter Section -->
                 <div class="filter-section">
                     <div class="row align-items-end">
@@ -617,6 +652,171 @@
                 bootstrap.Modal.getInstance(document.getElementById('emailModal')).hide();
                 displayEmails();
                 updateStatistics();
+            }
+        });
+
+        // Email-Container Query Functions
+        function searchByEmail() {
+            const email = document.getElementById('emailSearchInput').value.trim();
+            const resultsDiv = document.getElementById('queryResults');
+
+            if (!email) {
+                notification.showToast('Please enter an email address', 'warning');
+                return;
+            }
+
+            // Call the utility function
+            const containers = dataQuery.getContainersByEmail(email);
+
+            if (containers.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>No containers found</strong> for email: <code>${email}</code>
+                    </div>
+                `;
+                notification.showToast('No containers found for this email', 'warning');
+                return;
+            }
+
+            // Display results
+            resultsDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i>
+                    Found <strong>${containers.length}</strong> container(s) for <code>${email}</code>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Container ID</th>
+                                <th>Order Number</th>
+                                <th>BL Number</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Location</th>
+                                <th>Chassis #</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${containers.map(container => `
+                                <tr>
+                                    <td><strong>${container.containerId}</strong></td>
+                                    <td>${container.orderNumber}</td>
+                                    <td>${container.blNumber}</td>
+                                    <td>${formatter.getContainerTypeBadge(container.containerType)}</td>
+                                    <td>${statusStyles.getOrderStatusBadge(container.status)}</td>
+                                    <td>${container.currentLocation || 'N/A'}</td>
+                                    <td><code>${container.chassisNumber || 'Not Assigned'}</code></td>
+                                    <td>${formatter.formatDate(container.createdAt, 'date')}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            notification.showToast(`Found ${containers.length} container(s)`, 'success');
+        }
+
+        function searchByContainerId() {
+            const containerId = document.getElementById('containerSearchInput').value.trim().toUpperCase();
+            const resultsDiv = document.getElementById('queryResults');
+
+            if (!containerId) {
+                notification.showToast('Please enter a container ID', 'warning');
+                return;
+            }
+
+            // Call the utility function
+            const customerInfo = dataQuery.getEmailByContainerId(containerId);
+
+            if (!customerInfo) {
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Container not found:</strong> <code>${containerId}</code>
+                    </div>
+                `;
+                notification.showToast('Container not found', 'error');
+                return;
+            }
+
+            // Display customer information
+            resultsDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i>
+                    Found customer information for container <strong>${containerId}</strong>
+                </div>
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0"><i class="bi bi-person-circle"></i> Customer Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="extracted-data">
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-person"></i> Customer Name</div>
+                                        <div class="extracted-value"><strong>${customerInfo.customerName}</strong></div>
+                                    </div>
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-envelope"></i> Email</div>
+                                        <div class="extracted-value">
+                                            <a href="mailto:${customerInfo.email}">${customerInfo.email}</a>
+                                        </div>
+                                    </div>
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-telephone"></i> Phone</div>
+                                        <div class="extracted-value">
+                                            <a href="tel:${customerInfo.phone}">${customerInfo.phone}</a>
+                                        </div>
+                                    </div>
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-hash"></i> Customer ID</div>
+                                        <div class="extracted-value"><code>${customerInfo.customerId}</code></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="extracted-data">
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-receipt"></i> Order Number</div>
+                                        <div class="extracted-value"><strong>${customerInfo.orderNumber}</strong></div>
+                                    </div>
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-file-text"></i> BL Number</div>
+                                        <div class="extracted-value"><code>${customerInfo.blNumber}</code></div>
+                                    </div>
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-box-seam"></i> Container ID</div>
+                                        <div class="extracted-value"><code>${containerId}</code></div>
+                                    </div>
+                                    <div class="extracted-item">
+                                        <div class="extracted-label"><i class="bi bi-flag"></i> Order Status</div>
+                                        <div class="extracted-value">${statusStyles.getOrderStatusBadge(customerInfo.orderStatus)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            notification.showToast('Customer information found', 'success');
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('emailSearchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchByEmail();
+            }
+        });
+
+        document.getElementById('containerSearchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchByContainerId();
             }
         });
     </script>

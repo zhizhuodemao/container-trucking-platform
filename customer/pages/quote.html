@@ -435,18 +435,30 @@
                     </button>
                 ` : ''}
                 <div class="row">
-                    <div class="col-md-6 mb-2">
-                        <label class="form-label small">Container ID</label>
-                        <input type="text" class="form-control container-id"
-                               placeholder="e.g., CSNU123456" required>
+                    <div class="col-md-12 mb-2">
+                        <label class="form-label small">Container Number (Format: 4 Letters + 7 Digits)</label>
+                        <input type="text" class="form-control container-number"
+                               placeholder="e.g., MSCU1234567"
+                               pattern="[A-Z]{4}[0-9]{7}"
+                               title="Format: 4 uppercase letters + 7 digits"
+                               required>
+                        <small class="text-muted">Example: MSCU1234567, HLCU9876543</small>
                     </div>
                     <div class="col-md-6 mb-2">
-                        <label class="form-label small">Size</label>
-                        <select class="form-select container-size" required>
-                            <option value="20ft">20ft</option>
-                            <option value="40ft" selected>40ft</option>
-                            <option value="40ft-hc">40ft HC</option>
+                        <label class="form-label small">Container Type *</label>
+                        <select class="form-select container-type" required onchange="updateQuotePreview()">
+                            <option value="standard_40">40ft Standard Container</option>
+                            <option value="standard_20">20ft Standard Container</option>
+                            <option value="reefer_40">40ft Refrigerated Container</option>
+                            <option value="reefer_20">20ft Refrigerated Container</option>
+                            <option value="high_cube_40">40ft High Cube Container</option>
                         </select>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label small">Estimated Price</label>
+                        <input type="text" class="form-control container-price"
+                               readonly style="background: #e9ecef; font-weight: 600;"
+                               value="Calculate quote to see price">
                     </div>
                 </div>
             `;
@@ -473,13 +485,54 @@
         });
 
         function calculateQuote() {
-            const containers = document.querySelectorAll('.container-input-group');
-            const containerCount = containers.length;
+            const deliveryAddress = document.getElementById('deliveryAddress').value;
+            const portId = document.getElementById('portId').value;
 
-            // Base pricing
-            const basePrice = 500;
-            const pricePerContainer = 200;
-            const containerFee = containerCount * pricePerContainer;
+            if (!deliveryAddress || !portId) {
+                notification.showToast('Please fill in delivery address and port', 'warning');
+                return;
+            }
+
+            // Get port location
+            const port = dataQuery.getPortById(portId);
+            if (!port) {
+                notification.showToast('Invalid port selected', 'error');
+                return;
+            }
+
+            // Calculate distance (simplified - in real scenario would use geocoding API)
+            // For demo: random distance between 10-100 km
+            const distance = Math.floor(Math.random() * 90) + 10;
+
+            // Get all containers
+            const containerElements = document.querySelectorAll('.container-input-group');
+            const containers = [];
+
+            containerElements.forEach((elem, index) => {
+                const containerType = elem.querySelector('.container-type').value;
+                const containerNumber = elem.querySelector('.container-number').value;
+
+                // Calculate price for this container
+                const priceInfo = priceCalculator.calculateContainerPrice(
+                    distance,
+                    containerType,
+                    currentUser.discount
+                );
+
+                containers.push({
+                    number: containerNumber,
+                    type: containerType,
+                    ...priceInfo
+                });
+
+                // Update individual container price display
+                elem.querySelector('.container-price').value = formatter.formatCurrency(priceInfo.finalPrice);
+            });
+
+            // Calculate totals
+            const totalBasePrice = containers.reduce((sum, c) => sum + c.basePrice, 0);
+            const totalFinalPrice = containers.reduce((sum, c) => sum + c.finalPrice, 0);
+            const totalDiscount = totalBasePrice - totalFinalPrice;
 
             // Additional services
             let servicesFee = 0;
@@ -487,24 +540,18 @@
             if (document.getElementById('express').checked) servicesFee += 300;
             if (document.getElementById('storage').checked) servicesFee += 100;
 
-            // Calculate subtotal
-            const subtotal = basePrice + containerFee + servicesFee;
-
-            // Apply customer discount
-            const discountPercent = currentUser.discount;
-            const discountAmount = subtotal * discountPercent;
-            const finalPrice = subtotal - discountAmount;
+            const grandTotal = totalFinalPrice + servicesFee;
 
             // Display results
-            document.getElementById('basePrice').textContent = formatter.formatCurrency(basePrice);
-            document.getElementById('containerFee').textContent = formatter.formatCurrency(containerFee);
+            document.getElementById('basePrice').textContent = formatter.formatCurrency(totalBasePrice);
+            document.getElementById('containerFee').textContent = `${containers.length} containers`;
             document.getElementById('servicesFee').textContent = formatter.formatCurrency(servicesFee);
-            document.getElementById('totalPrice').textContent = formatter.formatCurrency(finalPrice);
-            document.getElementById('finalPrice').textContent = formatter.formatCurrency(finalPrice);
+            document.getElementById('totalPrice').textContent = formatter.formatCurrency(grandTotal);
+            document.getElementById('finalPrice').textContent = formatter.formatCurrency(grandTotal);
 
-            if (discountAmount > 0) {
+            if (totalDiscount > 0) {
                 document.getElementById('discountRow').style.display = 'flex';
-                document.getElementById('discountAmount').textContent = '-' + formatter.formatCurrency(discountAmount);
+                document.getElementById('discountAmount').textContent = '-' + formatter.formatCurrency(totalDiscount);
             } else {
                 document.getElementById('discountRow').style.display = 'none';
             }
@@ -512,7 +559,16 @@
             document.getElementById('quoteResult').style.display = 'block';
 
             // Scroll to result
-            document.getElementById('quoteResult').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('quoteResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            notification.showToast('Quote calculated successfully!', 'success');
+        }
+
+        function updateQuotePreview() {
+            // Clear previous prices when container type changes
+            document.querySelectorAll('.container-price').forEach(input => {
+                input.value = 'Calculate quote to see price';
+            });
         }
 
         function submitOrder() {

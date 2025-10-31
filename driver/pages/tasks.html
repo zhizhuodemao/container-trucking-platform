@@ -401,6 +401,23 @@
         </div>
     </div>
 
+    <!-- Chassis Number Input Modal -->
+    <div id="chassisModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 12px; padding: 24px; max-width: 400px; width: 90%; margin: 20px;">
+            <h5 style="margin-bottom: 16px; font-weight: 600;">Enter Chassis Number</h5>
+            <p style="color: #6c757d; font-size: 0.9rem; margin-bottom: 20px;">Please enter the chassis/trailer number for this container.</p>
+            <input type="text" id="chassisInput" class="form-control" placeholder="e.g., CHNY1234567"
+                   style="margin-bottom: 16px; padding: 12px; font-size: 1rem; text-transform: uppercase;"
+                   maxlength="20">
+            <div style="display: flex; gap: 8px;">
+                <button onclick="cancelChassisInput()" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+                <button onclick="confirmChassisInput()" class="btn btn-success" style="flex: 1;">
+                    <i class="bi bi-check-lg"></i> Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="../../shared/data/mockData.js"></script>
     <script src="../../shared/js/utils.js"></script>
     <script>
@@ -508,6 +525,12 @@
                             <div>
                                 <div class="location-label">Container ID</div>
                                 <div class="container-id">${task.containerId}</div>
+                                ${order.chassisNumber ? `
+                                    <div class="location-label mt-2">Chassis Number</div>
+                                    <div style="font-weight: 600; color: #198754;">
+                                        <i class="bi bi-truck"></i> ${order.chassisNumber}
+                                    </div>
+                                ` : ''}
                             </div>
                             <span class="badge" style="background-color: ${mockData.containerStatuses[container.status].color}; font-size: 0.7rem;">
                                 ${mockData.containerStatuses[container.status].label}
@@ -586,7 +609,66 @@
             }).join('');
         }
 
+        let currentTaskId = null;
+
         function startTask(taskId) {
+            const task = allTasks.find(t => t.id === taskId);
+            const order = dataQuery.getOrderById(task.orderId);
+
+            // 如果订单还没有车架号,提示司机输入
+            if (!order.chassisNumber) {
+                currentTaskId = taskId;
+                showChassisModal();
+            } else {
+                // 已有车架号,直接开始任务
+                actuallyStartTask(taskId);
+            }
+        }
+
+        function showChassisModal() {
+            const modal = document.getElementById('chassisModal');
+            modal.style.display = 'flex';
+            document.getElementById('chassisInput').value = '';
+            document.getElementById('chassisInput').focus();
+        }
+
+        function cancelChassisInput() {
+            document.getElementById('chassisModal').style.display = 'none';
+            currentTaskId = null;
+        }
+
+        function confirmChassisInput() {
+            const chassisNumber = document.getElementById('chassisInput').value.trim().toUpperCase();
+
+            if (!chassisNumber) {
+                notification.showToast('Please enter chassis number', 'warning');
+                return;
+            }
+
+            // 验证车架号格式 (可以自定义)
+            if (chassisNumber.length < 5) {
+                notification.showToast('Invalid chassis number format', 'error');
+                return;
+            }
+
+            // 更新订单和货柜的车架号
+            const task = allTasks.find(t => t.id === currentTaskId);
+            const order = dataQuery.getOrderById(task.orderId);
+            const container = dataQuery.getContainerById(task.containerId);
+
+            order.chassisNumber = chassisNumber;
+            if (container) {
+                container.chassisNumber = chassisNumber;
+            }
+
+            // 关闭模态框并开始任务
+            document.getElementById('chassisModal').style.display = 'none';
+            notification.showToast(`Chassis number ${chassisNumber} registered`, 'success');
+            actuallyStartTask(currentTaskId);
+            currentTaskId = null;
+        }
+
+        function actuallyStartTask(taskId) {
             notification.showToast('Task started', 'success');
             const task = allTasks.find(t => t.id === taskId);
             task.status = 'in_progress';

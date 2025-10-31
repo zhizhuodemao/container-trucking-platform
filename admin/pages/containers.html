@@ -334,17 +334,44 @@
                         ` : ''}
 
                         <div class="row">
-                            <div class="col-md-4 mb-2">
-                                <small class="text-muted">Order</small>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Order / BL Number</small>
                                 <div class="fw-medium">${order.orderNumber}</div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-file-text"></i> ${container.blNumber || 'N/A'}
+                                </div>
                             </div>
-                            <div class="col-md-4 mb-2">
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Container Type</small>
+                                <div class="fw-medium">
+                                    ${statusStyles.getContainerTypeBadge(container.type)}
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Price</small>
+                                <div class="fw-medium text-success">
+                                    <i class="bi bi-currency-dollar"></i>
+                                    ${formatter.formatCurrency(container.finalPrice || 0)}
+                                    ${container.discount > 0 ? `<small class="text-muted">(-${(container.discount * 100).toFixed(0)}%)</small>` : ''}
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Customer</small>
+                                <div class="fw-medium">${container.customerName || 'N/A'}</div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6 mb-2">
                                 <small class="text-muted">Current Location</small>
-                                <div class="fw-medium">${container.currentLocation}</div>
+                                <div class="fw-medium">
+                                    <i class="bi bi-geo-alt"></i> ${container.currentLocation}
+                                </div>
                             </div>
-                            <div class="col-md-4 mb-2">
+                            <div class="col-md-6 mb-2">
                                 <small class="text-muted">Port</small>
-                                <div class="fw-medium">${port.name}</div>
+                                <div class="fw-medium">
+                                    <i class="bi bi-anchor"></i> ${port.name}
+                                </div>
                             </div>
                         </div>
                     </div>

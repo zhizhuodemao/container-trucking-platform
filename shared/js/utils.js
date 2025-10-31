@@ -230,6 +230,27 @@ const formatter = {
     formatTemperature(celsius) {
         if (!celsius && celsius !== 0) return '-';
         return `${celsius}°C`;
+    },
+
+    // 获取货柜类型标签
+    getContainerTypeBadge(containerType) {
+        const typeInfo = mockData.containerTypes[containerType];
+        if (!typeInfo) return containerType;
+
+        const colorMap = {
+            'standard_40': '#2196F3',
+            'standard_20': '#00BCD4',
+            'reefer_40': '#9C27B0',
+            'reefer_20': '#673AB7',
+            'high_cube_40': '#FF9800'
+        };
+
+        const color = colorMap[containerType] || '#607D8B';
+        return `
+            <span class="container-type-badge" style="background-color: ${color}15; color: ${color}; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 500;">
+                ${typeInfo.label}
+            </span>
+        `;
     }
 };
 
@@ -455,6 +476,27 @@ const statusStyles = {
                 ${info.label}
             </span>
         `;
+    },
+
+    // 获取货柜类型标签
+    getContainerTypeBadge(containerType) {
+        const typeInfo = mockData.containerTypes[containerType];
+        if (!typeInfo) return containerType;
+
+        const colorMap = {
+            'standard_40': '#2196F3',
+            'standard_20': '#00BCD4',
+            'reefer_40': '#9C27B0',
+            'reefer_20': '#673AB7',
+            'high_cube_40': '#FF9800'
+        };
+
+        const color = colorMap[containerType] || '#607D8B';
+        return `
+            <span class="container-type-badge" style="background-color: ${color}15; color: ${color}; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 500;">
+                ${typeInfo.label}
+            </span>
+        `;
     }
 };
 
@@ -490,9 +532,725 @@ const dataQuery = {
         return mockData.containers.find(c => c.id === containerId);
     },
 
-    // 获取订单的所有货柜
-    getContainersByOrderId(orderId) {
-        return mockData.containers.filter(c => c.orderId === orderId);
+    // 获取订单绑定的货柜 (1对1关系)
+    getContainerByOrderId(orderId) {
+        const order = this.getOrderById(orderId);
+        if (!order) return null;
+        return mockData.containers.find(c => c.id === order.containerId);
+    },
+
+    // 获取订单的价格 (订单=货柜,直接返回订单的finalPrice)
+    getOrderTotalPrice(orderId) {
+        const order = this.getOrderById(orderId);
+        return order ? (order.finalPrice || 0) : 0;
+    },
+
+    // 根据BL号获取所有货柜
+    getContainersByBlNumber(blNumber) {
+        return mockData.containers.filter(c => c.blNumber === blNumber);
+    },
+
+    // 根据BL号获取所有订单 (一个BL号可以有多个订单/货柜)
+    getOrdersByBlNumber(blNumber) {
+        return mockData.orders.filter(o => o.blNumber === blNumber);
+    },
+
+    // 根据车架号获取订单
+    getOrderByChassisNumber(chassisNumber) {
+        return mockData.orders.find(o => o.chassisNumber === chassisNumber);
+    },
+
+    // 根据车架号获取货柜
+    getContainerByChassisNumber(chassisNumber) {
+        return mockData.containers.find(c => c.chassisNumber === chassisNumber);
+    },
+
+    // 获取司机的订单(包含车架号信息)
+    getDriverOrders(driverId) {
+        return mockData.orders.filter(o => o.driverId === driverId);
+    },
+
+    // 获取待提交车架号的订单(已分配司机但没有车架号)
+    getPendingChassisOrders(driverId) {
+        return mockData.orders.filter(o => o.driverId === driverId && !o.chassisNumber);
+    },
+
+    // 根据email查找客户的所有货柜号
+    getContainersByEmail(email) {
+        // 1. 根据email找到用户
+        const user = mockData.users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
+        if (!user) {
+            return [];
+        }
+
+        // 2. 根据用户ID找到所有订单
+        const userOrders = mockData.orders.filter(o => o.customerId === user.id);
+
+        // 3. 返回所有订单的货柜信息
+        return userOrders.map(order => {
+            const container = this.getContainerById(order.containerId);
+            return {
+                containerId: order.containerId,
+                orderNumber: order.orderNumber,
+                blNumber: order.blNumber,
+                containerType: order.containerType,
+                status: order.status,
+                containerStatus: container ? container.status : null,
+                currentLocation: container ? container.currentLocation : null,
+                chassisNumber: order.chassisNumber,
+                createdAt: order.createdAt
+            };
+        });
+    },
+
+    // 根据柜号查找客户email
+    getEmailByContainerId(containerId) {
+        // 1. 根据柜号找到货柜
+        const container = this.getContainerById(containerId);
+        if (!container) {
+            return null;
+        }
+
+        // 2. 根据货柜的orderId找到订单
+        const order = this.getOrderById(container.orderId);
+        if (!order) {
+            return null;
+        }
+
+        // 3. 根据订单的customerId找到用户
+        const customer = this.getUserById(order.customerId);
+        if (!customer) {
+            return null;
+        }
+
+        // 4. 返回用户的详细信息
+        return {
+            email: customer.email,
+            customerName: customer.name,
+            customerId: customer.id,
+            phone: customer.phone,
+            orderNumber: order.orderNumber,
+            blNumber: order.blNumber,
+            orderStatus: order.status
+        };
+    },
+
+    // 计算实时统计数据 (订单=货柜,直接使用订单价格)
+    calculateRealTimeStats(orders) {
+        if (!orders || orders.length === 0) {
+            return {
+                totalRevenue: 0,
+                avgOrderValue: 0,
+                completedRevenue: 0,
+                totalContainers: 0
+            };
+        }
+
+        let totalRevenue = 0;
+        let completedRevenue = 0;
+        let completedCount = 0;
+
+        orders.forEach(order => {
+            const orderPrice = order.finalPrice || 0;
+            totalRevenue += orderPrice;
+
+            if (order.status === 'completed') {
+                completedRevenue += orderPrice;
+                completedCount++;
+            }
+        });
+
+        return {
+            totalRevenue,
+            avgOrderValue: orders.length > 0 ? Math.round(totalRevenue / orders.length) : 0,
+            completedRevenue,
+            avgCompletedOrderValue: completedCount > 0 ? Math.round(completedRevenue / completedCount) : 0,
+            totalContainers: orders.length // 订单数 = 货柜数
+        };
+    }
+};
+
+// 价格计算工具
+const priceCalculator = {
+    /**
+     * 计算单个货柜的价格
+     * @param {number} distance - 距离(km)
+     * @param {string} containerType - 货柜类型 (standard_40, standard_20, reefer_40等)
+     * @param {number} customerDiscount - 客户折扣率 (0-1之间, 如 0.10 表示10%折扣)
+     * @param {number} manualDiscount - 人为折扣率 (0-1之间, 如 0.05 表示5%折扣)
+     * @returns {{basePrice: number, priceAfterCustomerDiscount: number, finalPrice: number, discount: number, manualDiscount: number}}
+     */
+    calculateContainerPrice(distance, containerType, customerDiscount = 0, manualDiscount = 0) {
+        // 基础价格公式: 每公里基础单价 × 距离 × 货柜类型系数
+        const basePricePerKm = 50; // 每公里基础价格 $50
+        const containerTypeInfo = mockData.containerTypes[containerType];
+
+        if (!containerTypeInfo) {
+            console.error(`Unknown container type: ${containerType}`);
+            return {
+                basePrice: 0,
+                priceAfterCustomerDiscount: 0,
+                finalPrice: 0,
+                discount: customerDiscount,
+                manualDiscount: manualDiscount
+            };
+        }
+
+        const priceMultiplier = containerTypeInfo.priceMultiplier;
+        const basePrice = Math.round(basePricePerKm * distance * priceMultiplier);
+
+        // 第一步: 应用客户折扣
+        const priceAfterCustomerDiscount = Math.round(basePrice * (1 - customerDiscount));
+
+        // 第二步: 应用人为折扣
+        const finalPrice = Math.round(priceAfterCustomerDiscount * (1 - manualDiscount));
+
+        return {
+            basePrice,
+            priceAfterCustomerDiscount,
+            finalPrice,
+            discount: customerDiscount,
+            manualDiscount: manualDiscount
+        };
+    },
+
+    /**
+     * 计算多个货柜的总价
+     * @param {Array} containers - 货柜数组,每个包含 {distance, containerType, customerDiscount, manualDiscount}
+     * @returns {{totalBasePrice: number, totalFinalPrice: number, containers: Array}}
+     */
+    calculateMultipleContainers(containers) {
+        const results = containers.map(container => {
+            const price = this.calculateContainerPrice(
+                container.distance,
+                container.containerType,
+                container.customerDiscount || 0,
+                container.manualDiscount || 0
+            );
+            return {
+                ...container,
+                ...price
+            };
+        });
+
+        const totalBasePrice = results.reduce((sum, r) => sum + r.basePrice, 0);
+        const totalFinalPrice = results.reduce((sum, r) => sum + r.finalPrice, 0);
+
+        return {
+            totalBasePrice,
+            totalFinalPrice,
+            containers: results
+        };
+    },
+
+    /**
+     * 根据客户评分计算折扣率
+     * @param {Object} customer - 客户对象
+     * @returns {number} 折扣率 (0-1)
+     */
+    calculateCustomerDiscount(customer) {
+        if (!customer) return 0;
+
+        // 如果客户已有折扣,直接返回
+        if (customer.discount !== undefined) {
+            return customer.discount;
+        }
+
+        // 基于客户评分计算折扣 (rating: 0-100)
+        const rating = customer.rating || 0;
+        if (rating >= 90) return 0.15; // 15% 折扣
+        if (rating >= 80) return 0.10; // 10% 折扣
+        if (rating >= 70) return 0.05; // 5% 折扣
+        return 0; // 无折扣
+    }
+};
+
+// 运力计算工具 (基于距离)
+const capacityCalculator = {
+    /**
+     * 根据距离计算货柜消耗的运力点数
+     * @param {number} distance - 距离(km)
+     * @returns {number} 运力点数
+     */
+    calculateCapacityPoints(distance) {
+        const rules = mockData.capacityConfig.distanceRules;
+
+        if (distance <= rules.short.max) {
+            return rules.short.capacityPoints;
+        }
+        if (distance <= rules.medium.max) {
+            return rules.medium.capacityPoints;
+        }
+        if (distance <= rules.long.max) {
+            return rules.long.capacityPoints;
+        }
+        return rules.veryLong.capacityPoints;
+    },
+
+    /**
+     * 获取距离对应的分级信息
+     * @param {number} distance - 距离(km)
+     * @returns {Object} 分级信息 {category, max, capacityPoints, label}
+     */
+    getDistanceCategory(distance) {
+        const rules = mockData.capacityConfig.distanceRules;
+
+        if (distance <= rules.short.max) {
+            return { category: 'short', ...rules.short };
+        }
+        if (distance <= rules.medium.max) {
+            return { category: 'medium', ...rules.medium };
+        }
+        if (distance <= rules.long.max) {
+            return { category: 'long', ...rules.long };
+        }
+        return { category: 'veryLong', ...rules.veryLong };
+    },
+
+    /**
+     * 计算城市的运力使用情况
+     * @param {string} cityId - 城市ID
+     * @param {Array} orders - 订单数组 (如果不传,使用mockData.orders)
+     * @returns {Object} 运力使用情况
+     */
+    calculateCityCapacityUsage(cityId, orders = null) {
+        const cityConfig = mockData.capacityConfig.cities[cityId];
+        if (!cityConfig) {
+            return {
+                error: 'City not found',
+                cityId: cityId
+            };
+        }
+
+        // 使用传入的订单或默认使用mockData.orders
+        const allOrders = orders || mockData.orders;
+
+        // 过滤该城市的订单 (排除已完成和已取消的订单)
+        const cityOrders = allOrders.filter(order =>
+            order.cityId === cityId &&
+            order.status !== 'completed' &&
+            order.status !== 'cancelled'
+        );
+
+        // 计算本周的运力使用 (当前周)
+        const currentWeek = mockData.capacityConfig.currentWeek;
+        const currentYear = mockData.capacityConfig.currentYear;
+
+        let weeklyUsedPoints = 0;
+        let weeklyOrderCount = 0;
+        const weeklyOrders = [];
+
+        cityOrders.forEach(order => {
+            const orderDate = new Date(order.createdAt);
+            const orderWeek = this.getWeekNumber(orderDate);
+            const orderYear = orderDate.getFullYear();
+
+            if (orderWeek === currentWeek && orderYear === currentYear) {
+                const points = this.calculateCapacityPoints(order.distance);
+                weeklyUsedPoints += points;
+                weeklyOrderCount++;
+                weeklyOrders.push({
+                    orderId: order.id,
+                    orderNumber: order.orderNumber,
+                    distance: order.distance,
+                    capacityPoints: points
+                });
+            }
+        });
+
+        // 计算今日的运力使用
+        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+        let dailyUsedPoints = 0;
+        let dailyOrderCount = 0;
+        const dailyOrders = [];
+
+        cityOrders.forEach(order => {
+            const orderDate = order.createdAt.split('T')[0];
+            if (orderDate === today) {
+                const points = this.calculateCapacityPoints(order.distance);
+                dailyUsedPoints += points;
+                dailyOrderCount++;
+                dailyOrders.push({
+                    orderId: order.id,
+                    orderNumber: order.orderNumber,
+                    distance: order.distance,
+                    capacityPoints: points
+                });
+            }
+        });
+
+        return {
+            cityId: cityId,
+            cityName: cityConfig.cityName,
+
+            // 周运力统计
+            weekly: {
+                totalCapacity: cityConfig.weeklyCapacityPoints,
+                usedCapacity: weeklyUsedPoints,
+                remainingCapacity: cityConfig.weeklyCapacityPoints - weeklyUsedPoints,
+                utilizationRate: (weeklyUsedPoints / cityConfig.weeklyCapacityPoints * 100).toFixed(1),
+                orderCount: weeklyOrderCount,
+                orders: weeklyOrders
+            },
+
+            // 日运力统计
+            daily: {
+                totalCapacity: cityConfig.dailyCapacityPoints,
+                usedCapacity: dailyUsedPoints,
+                remainingCapacity: cityConfig.dailyCapacityPoints - dailyUsedPoints,
+                utilizationRate: (dailyUsedPoints / cityConfig.dailyCapacityPoints * 100).toFixed(1),
+                orderCount: dailyOrderCount,
+                orders: dailyOrders
+            },
+
+            // 总体统计
+            overall: {
+                totalActiveOrders: cityOrders.length,
+                totalActivePoints: cityOrders.reduce((sum, order) =>
+                    sum + this.calculateCapacityPoints(order.distance), 0
+                )
+            },
+
+            autoRejectEnabled: cityConfig.autoRejectEnabled
+        };
+    },
+
+    /**
+     * 检查新订单是否可以被接受 (基于运力限制)
+     * @param {string} cityId - 城市ID
+     * @param {number} distance - 订单距离(km)
+     * @param {string} timeFrame - 检查时间范围 ('daily' 或 'weekly')
+     * @returns {Object} 是否可以接受及原因
+     */
+    canAcceptOrder(cityId, distance, timeFrame = 'both') {
+        const capacityPoints = this.calculateCapacityPoints(distance);
+        const usage = this.calculateCityCapacityUsage(cityId);
+
+        if (usage.error) {
+            return {
+                canAccept: false,
+                reason: 'Invalid city',
+                details: usage
+            };
+        }
+
+        const results = {
+            capacityPoints: capacityPoints,
+            distanceCategory: this.getDistanceCategory(distance)
+        };
+
+        // 检查日运力
+        if (timeFrame === 'daily' || timeFrame === 'both') {
+            const dailyCheck = (usage.daily.remainingCapacity >= capacityPoints);
+            results.dailyCheck = {
+                passed: dailyCheck,
+                remainingCapacity: usage.daily.remainingCapacity,
+                requiredCapacity: capacityPoints,
+                utilizationAfter: ((usage.daily.usedCapacity + capacityPoints) / usage.daily.totalCapacity * 100).toFixed(1)
+            };
+
+            if (!dailyCheck && timeFrame === 'daily') {
+                return {
+                    canAccept: false,
+                    reason: 'Daily capacity exceeded',
+                    ...results
+                };
+            }
+        }
+
+        // 检查周运力
+        if (timeFrame === 'weekly' || timeFrame === 'both') {
+            const weeklyCheck = (usage.weekly.remainingCapacity >= capacityPoints);
+            results.weeklyCheck = {
+                passed: weeklyCheck,
+                remainingCapacity: usage.weekly.remainingCapacity,
+                requiredCapacity: capacityPoints,
+                utilizationAfter: ((usage.weekly.usedCapacity + capacityPoints) / usage.weekly.totalCapacity * 100).toFixed(1)
+            };
+
+            if (!weeklyCheck && timeFrame === 'weekly') {
+                return {
+                    canAccept: false,
+                    reason: 'Weekly capacity exceeded',
+                    ...results
+                };
+            }
+        }
+
+        // 如果检查both,两个都要通过
+        if (timeFrame === 'both') {
+            if (!results.dailyCheck.passed) {
+                return {
+                    canAccept: false,
+                    reason: 'Daily capacity exceeded',
+                    ...results
+                };
+            }
+            if (!results.weeklyCheck.passed) {
+                return {
+                    canAccept: false,
+                    reason: 'Weekly capacity exceeded',
+                    ...results
+                };
+            }
+        }
+
+        return {
+            canAccept: true,
+            reason: 'Sufficient capacity available',
+            ...results
+        };
+    },
+
+    /**
+     * 获取周数 (ISO周数)
+     * @param {Date} date - 日期对象
+     * @returns {number} 周数
+     */
+    getWeekNumber(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    },
+
+    /**
+     * 获取所有城市的运力使用情况
+     * @returns {Array} 所有城市的运力统计
+     */
+    getAllCitiesCapacityUsage() {
+        const cities = Object.keys(mockData.capacityConfig.cities);
+        return cities.map(cityId => this.calculateCityCapacityUsage(cityId));
+    },
+
+    /**
+     * 生成运力使用报告
+     * @param {string} cityId - 城市ID (可选,不传则生成所有城市报告)
+     * @returns {Object} 报告数据
+     */
+    generateCapacityReport(cityId = null) {
+        if (cityId) {
+            return this.calculateCityCapacityUsage(cityId);
+        }
+
+        const allCities = this.getAllCitiesCapacityUsage();
+        const totalWeeklyCapacity = allCities.reduce((sum, city) => sum + city.weekly.totalCapacity, 0);
+        const totalWeeklyUsed = allCities.reduce((sum, city) => sum + city.weekly.usedCapacity, 0);
+        const totalDailyCapacity = allCities.reduce((sum, city) => sum + city.daily.totalCapacity, 0);
+        const totalDailyUsed = allCities.reduce((sum, city) => sum + city.daily.usedCapacity, 0);
+
+        return {
+            summary: {
+                totalCities: allCities.length,
+                weeklyCapacity: totalWeeklyCapacity,
+                weeklyUsed: totalWeeklyUsed,
+                weeklyUtilization: (totalWeeklyUsed / totalWeeklyCapacity * 100).toFixed(1),
+                dailyCapacity: totalDailyCapacity,
+                dailyUsed: totalDailyUsed,
+                dailyUtilization: (totalDailyUsed / totalDailyCapacity * 100).toFixed(1)
+            },
+            cities: allCities
+        };
+    }
+};
+
+// 码头官网API模拟工具
+const portAPI = {
+    /**
+     * 从码头官网查询货柜状态 (Mock模拟)
+     * 后期将替换为真实的爬虫或API调用
+     *
+     * @param {string} containerId - 货柜号
+     * @param {string} portId - 码头ID
+     * @returns {Promise<Object>} 查询结果
+     */
+    async queryContainerStatus(containerId, portId) {
+        // 模拟网络延迟 (500-1500ms)
+        const delay = 500 + Math.random() * 1000;
+        await new Promise(resolve => setTimeout(resolve, delay));
+
+        // 检查码头是否支持查询
+        if (!mockData.portAPIResponses[portId]) {
+            return {
+                success: false,
+                error: 'PORT_NOT_SUPPORTED',
+                message: `Port ${portId} does not support online container tracking`,
+                containerId: containerId,
+                portId: portId
+            };
+        }
+
+        const portAPI = mockData.portAPIResponses[portId];
+
+        // 检查货柜是否在该码头
+        if (!portAPI.containers[containerId]) {
+            return {
+                success: false,
+                error: 'CONTAINER_NOT_FOUND',
+                message: `Container ${containerId} not found at ${portAPI.apiName}`,
+                containerId: containerId,
+                portId: portId,
+                apiName: portAPI.apiName
+            };
+        }
+
+        // 返回查询结果
+        const containerData = portAPI.containers[containerId];
+        return {
+            success: true,
+            containerId: containerId,
+            portId: portId,
+            apiName: portAPI.apiName,
+            apiUrl: portAPI.apiUrl,
+            data: containerData,
+            queriedAt: new Date().toISOString()
+        };
+    },
+
+    /**
+     * 批量查询多个货柜
+     * @param {Array<{containerId: string, portId: string}>} queries - 查询列表
+     * @returns {Promise<Array>} 查询结果数组
+     */
+    async queryMultipleContainers(queries) {
+        const results = await Promise.all(
+            queries.map(q => this.queryContainerStatus(q.containerId, q.portId))
+        );
+        return results;
+    },
+
+    /**
+     * 同步码头查询结果到本地货柜数据
+     * 用于更新系统内的货柜状态
+     *
+     * @param {string} containerId - 货柜号
+     * @param {Object} portQueryResult - 码头查询结果
+     * @returns {Object} 同步结果
+     */
+    syncContainerData(containerId, portQueryResult) {
+        if (!portQueryResult.success) {
+            return {
+                success: false,
+                message: 'Port query failed, cannot sync',
+                error: portQueryResult.error
+            };
+        }
+
+        const container = dataQuery.getContainerById(containerId);
+        if (!container) {
+            return {
+                success: false,
+                message: 'Container not found in local database'
+            };
+        }
+
+        const portData = portQueryResult.data;
+        const updates = [];
+
+        // 根据码头状态映射到系统状态
+        const statusMapping = {
+            'OUT_GATED': 'in_transit',
+            'AVAILABLE': 'ready_pickup',
+            'READY': 'ready_pickup',
+            'RETURNED': 'returned',
+            'CUSTOMS_HOLD': 'exception'
+        };
+
+        const newStatus = statusMapping[portData.status] || container.status;
+        if (newStatus !== container.status) {
+            container.status = newStatus;
+            updates.push(`Status updated: ${container.status} → ${newStatus}`);
+        }
+
+        // 更新位置信息
+        if (portData.location && portData.location !== container.currentLocation) {
+            container.currentLocation = portData.location;
+            updates.push(`Location updated: ${portData.location}`);
+        }
+
+        // 如果有Gate Out信息,添加到时间线
+        if (portData.gateOutTime && portData.status === 'OUT_GATED') {
+            const hasGateOut = container.timeline.some(t => t.status === 'picked_up');
+            if (!hasGateOut) {
+                container.timeline.push({
+                    status: 'picked_up',
+                    timestamp: portData.gateOutTime,
+                    location: portData.location,
+                    description: `Picked up - ${portData.gateOutBy || 'Unknown driver'}`,
+                    operator: portData.gateOutBy,
+                    source: 'PORT_API'
+                });
+                updates.push('Timeline updated with gate-out event');
+            }
+        }
+
+        return {
+            success: true,
+            containerId: containerId,
+            updates: updates,
+            updatedContainer: container,
+            portData: portData
+        };
+    },
+
+    /**
+     * 获取码头查询的详细信息显示
+     * @param {Object} queryResult - 查询结果
+     * @returns {string} HTML格式的详细信息
+     */
+    formatQueryResult(queryResult) {
+        if (!queryResult.success) {
+            return `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Query Failed:</strong> ${queryResult.message}
+                </div>
+            `;
+        }
+
+        const data = queryResult.data;
+        const holds = data.holds && data.holds.length > 0
+            ? `<span class="badge bg-danger">${data.holds.join(', ')}</span>`
+            : '<span class="badge bg-success">None</span>';
+
+        return `
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-search"></i> Port Query Result
+                    <small class="float-end">${queryResult.apiName}</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Container ID:</strong> ${data.containerId}</p>
+                            <p><strong>Status:</strong> <span class="badge bg-info">${data.status}</span></p>
+                            <p><strong>Description:</strong> ${data.statusDescription}</p>
+                            <p><strong>Location:</strong> ${data.location}</p>
+                            <p><strong>Vessel:</strong> ${data.vessel}</p>
+                            ${data.voyage ? `<p><strong>Voyage:</strong> ${data.voyage}</p>` : ''}
+                        </div>
+                        <div class="col-md-6">
+                            ${data.lastFreeDay ? `<p><strong>Last Free Day:</strong> ${formatter.formatDate(data.lastFreeDay, 'date')}</p>` : ''}
+                            <p><strong>Holds:</strong> ${holds}</p>
+                            ${data.weight ? `<p><strong>Weight:</strong> ${data.weight}</p>` : ''}
+                            ${data.temperature ? `<p><strong>Temperature:</strong> ${data.temperature}</p>` : ''}
+                            ${data.gateOutTime ? `<p><strong>Gate Out:</strong> ${formatter.formatDate(data.gateOutTime)}</p>` : ''}
+                            ${data.gateOutBy ? `<p><strong>Driver:</strong> ${data.gateOutBy}</p>` : ''}
+                        </div>
+                    </div>
+                    ${data.customsStatus ? `
+                        <div class="alert alert-warning mt-3">
+                            <strong>Customs Status:</strong> ${data.customsStatus}<br>
+                            ${data.examLocation ? `<strong>Exam Location:</strong> ${data.examLocation}` : ''}
+                        </div>
+                    ` : ''}
+                    <p class="text-muted small mt-3 mb-0">
+                        <i class="bi bi-clock"></i> Queried at: ${formatter.formatDate(data.queryTime)}
+                    </p>
+                </div>
+            </div>
+        `;
     }
 };
 
@@ -544,4 +1302,7 @@ if (typeof window !== 'undefined') {
     window.searchSort = searchSort;
     window.statusStyles = statusStyles;
     window.dataQuery = dataQuery;
+    window.priceCalculator = priceCalculator;
+    window.capacityCalculator = capacityCalculator;  // 新增: 运力计算工具
+    window.portAPI = portAPI;  // 新增: 码头API查询工具
 }

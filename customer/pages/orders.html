@@ -272,7 +272,7 @@
             ordersList.innerHTML = filteredOrders.map(order => {
                 const port = dataQuery.getPortById(order.portId);
                 const city = dataQuery.getCityById(order.cityId);
-                const containers = dataQuery.getContainersByOrderId(order.id);
+                const container = dataQuery.getContainerById(order.containerId); // 订单绑定的货柜
                 const statusInfo = mockData.orderStatuses[order.status];
 
                 return `
@@ -324,32 +324,54 @@
                         </div>
 
                         <div class="row mt-2">
-                            <div class="col-md-8 mb-2">
-                                <small class="text-muted">Delivery Address</small>
-                                <div class="fw-medium">${order.deliveryAddress}</div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Container ID</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-box-seam"></i> <strong>${order.containerId}</strong>
+                                </div>
                             </div>
-                            <div class="col-md-4 mb-2">
+                            <div class="col-md-2 mb-2">
+                                <small class="text-muted">BL Number</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-file-text"></i> ${order.blNumber || 'N/A'}
+                                </div>
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <small class="text-muted">Chassis Number</small>
+                                <div class="fw-medium">
+                                    ${order.chassisNumber ? `<i class="bi bi-truck"></i> ${order.chassisNumber}` : '<span class="text-muted">Pending</span>'}
+                                </div>
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <small class="text-muted">Type</small>
+                                <div class="fw-medium">
+                                    ${formatter.getContainerTypeBadge(order.containerType)}
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2">
                                 <small class="text-muted">Amount</small>
                                 <div class="fw-medium text-success">
-                                    ${formatter.formatCurrency(order.totalAmount)}
+                                    ${formatter.formatCurrency(order.finalPrice || 0)}
                                 </div>
                             </div>
                         </div>
 
-                        <div class="container-tags">
-                            ${containers.map(c => {
-                                const containerStatus = mockData.containerStatuses[c.status];
-                                return `
-                                    <div class="container-tag">
-                                        <i class="bi bi-box-seam"></i>
-                                        ${c.id}
-                                        <span class="badge" style="background-color: ${containerStatus.color}; font-size: 0.7rem;">
-                                            ${containerStatus.label}
-                                        </span>
-                                    </div>
-                                `;
-                            }).join('')}
+                        <div class="row mt-2">
+                            <div class="col-md-12">
+                                <small class="text-muted">Delivery Address</small>
+                                <div class="fw-medium">${order.deliveryAddress}</div>
+                            </div>
                         </div>
+
+                        ${container ? `
+                            <div class="mt-2">
+                                <small class="text-muted">Status: </small>
+                                <span class="badge" style="background-color: ${mockData.containerStatuses[container.status].color}; font-size: 0.75rem;">
+                                    ${mockData.containerStatuses[container.status].label}
+                                </span>
+                                <small class="text-muted ms-2"><i class="bi bi-geo-alt"></i> ${container.currentLocation}</small>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             }).join('');

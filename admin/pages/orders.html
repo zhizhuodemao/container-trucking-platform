@@ -426,7 +426,7 @@
                 const customer = dataQuery.getUserById(order.customerId);
                 const port = dataQuery.getPortById(order.portId);
                 const city = dataQuery.getCityById(order.cityId);
-                const containers = dataQuery.getContainersByOrderId(order.id);
+                const container = dataQuery.getContainerById(order.containerId); // 获取订单绑定的货柜
                 const statusInfo = mockData.orderStatuses[order.status];
 
                 return `
@@ -473,36 +473,54 @@
                         </div>
 
                         <div class="row mt-2">
-                            <div class="col-md-6 mb-2">
-                                <small class="text-muted">Delivery Address</small>
-                                <div class="fw-medium">${order.deliveryAddress}</div>
+                            <div class="col-md-3 mb-2">
+                                <small class="text-muted">Container ID</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-box-seam"></i> <strong>${order.containerId}</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <small class="text-muted">BL Number</small>
+                                <div class="fw-medium">
+                                    <i class="bi bi-file-text"></i> ${order.blNumber || 'N/A'}
+                                </div>
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <small class="text-muted">Chassis Number</small>
+                                <div class="fw-medium">
+                                    ${order.chassisNumber ? `<i class="bi bi-truck"></i> ${order.chassisNumber}` : '<span class="text-muted">Not Assigned</span>'}
+                                </div>
+                            </div>
+                            <div class="col-md-2 mb-2">
+                                <small class="text-muted">Container Type</small>
+                                <div class="fw-medium">
+                                    ${formatter.getContainerTypeBadge(order.containerType)}
+                                </div>
                             </div>
                             <div class="col-md-3 mb-2">
                                 <small class="text-muted">Amount</small>
                                 <div class="fw-medium text-success">
-                                    ${formatter.formatCurrency(order.totalAmount)}
+                                    ${formatter.formatCurrency(order.finalPrice || 0)}
                                 </div>
-                            </div>
-                            <div class="col-md-3 mb-2">
-                                <small class="text-muted">Created</small>
-                                <div class="fw-medium">${formatter.formatDate(order.createdAt)}</div>
                             </div>
                         </div>
 
-                        <div class="container-list">
-                            ${containers.map(c => {
-                                const containerStatus = mockData.containerStatuses[c.status];
-                                return `
-                                    <div class="container-badge">
-                                        <i class="bi bi-box-seam"></i>
-                                        ${c.id}
-                                        <span class="badge" style="background-color: ${containerStatus.color}; font-size: 0.7rem;">
-                                            ${containerStatus.label}
-                                        </span>
-                                    </div>
-                                `;
-                            }).join('')}
+                        <div class="row mt-2">
+                            <div class="col-md-12">
+                                <small class="text-muted">Delivery Address</small>
+                                <div class="fw-medium">${order.deliveryAddress}</div>
+                            </div>
                         </div>
+
+                        ${container ? `
+                            <div class="mt-2">
+                                <small class="text-muted">Container Status: </small>
+                                <span class="badge" style="background-color: ${mockData.containerStatuses[container.status].color}; font-size: 0.75rem;">
+                                    ${mockData.containerStatuses[container.status].label}
+                                </span>
+                                <small class="text-muted ms-2"><i class="bi bi-geo-alt"></i> ${container.currentLocation}</small>
+                            </div>
+                        ` : ''}
 
                         ${order.notes ? `
                             <div class="alert alert-info mt-3 mb-0">
@@ -532,9 +550,8 @@
             const customer = dataQuery.getUserById(order.customerId);
             const port = dataQuery.getPortById(order.portId);
             const city = dataQuery.getCityById(order.cityId);
-            const containers = dataQuery.getContainersByOrderId(order.id);
-            // Get warehouse from first container if available
-            const warehouse = containers.length > 0 ? dataQuery.getWarehouseById(containers[0].destinationWarehouseId) : null;
+            const container = dataQuery.getContainerById(order.containerId); // 订单绑定的货柜
+            const warehouse = order.destinationWarehouseId ? dataQuery.getWarehouseById(order.destinationWarehouseId) : null;
             const statusInfo = mockData.orderStatuses[order.status];
 
             document.getElementById('modalOrderNumber').textContent = order.orderNumber;
@@ -546,6 +563,12 @@
                     <div class="info-row">
                         <div class="info-label">Order Number</div>
                         <div class="info-value">${order.orderNumber}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">BL Number</div>
+                        <div class="info-value">
+                            <i class="bi bi-file-text"></i> ${order.blNumber || 'N/A'}
+                        </div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">Status</div>
@@ -560,8 +583,55 @@
                         <div class="info-value">${customer.name} (${customer.email})</div>
                     </div>
                     <div class="info-row">
-                        <div class="info-label">Total Amount</div>
-                        <div class="info-value text-success fw-bold">${formatter.formatCurrency(order.totalAmount)}</div>
+                        <div class="info-label">Container ID</div>
+                        <div class="info-value">
+                            <strong>${order.containerId}</strong>
+                            ${formatter.getContainerTypeBadge(order.containerType)}
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Chassis Number</div>
+                        <div class="info-value">
+                            ${order.chassisNumber ? `<i class="bi bi-truck text-primary"></i> <strong>${order.chassisNumber}</strong>` : '<span class="badge bg-warning">Not Assigned</span>'}
+                            ${order.chassisNumber ? '<small class="text-muted ms-2">(Used for tracking)</small>' : ''}
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Base Price</div>
+                        <div class="info-value">${formatter.formatCurrency(order.basePrice || 0)}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Customer Discount</div>
+                        <div class="info-value">
+                            ${order.discount ? (order.discount * 100).toFixed(0) + '%' : '0%'}
+                            <small class="text-muted ms-2">(System Auto)</small>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Price After Customer Discount</div>
+                        <div class="info-value">${formatter.formatCurrency(Math.round(order.basePrice * (1 - (order.discount || 0))))}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Manual Discount</div>
+                        <div class="info-value">
+                            <span id="manualDiscountDisplay">${order.manualDiscount ? (order.manualDiscount * 100).toFixed(0) + '%' : '0%'}</span>
+                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="showManualDiscountEditor('${order.id}')">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Final Amount</div>
+                        <div class="info-value text-success fw-bold">
+                            ${formatter.formatCurrency(order.finalPrice || 0)}
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Total Discount</div>
+                        <div class="info-value text-danger">
+                            ${formatter.formatCurrency((order.basePrice || 0) - (order.finalPrice || 0))}
+                            (${(((order.basePrice - order.finalPrice) / order.basePrice) * 100).toFixed(1)}%)
+                        </div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">Created At</div>
@@ -599,23 +669,29 @@
                     </div>
                 </div>
 
-                <div class="modal-body-section">
-                    <h6><i class="bi bi-box-seam"></i> Containers (${containers.length})</h6>
-                    ${containers.map(c => {
-                        const containerStatus = mockData.containerStatuses[c.status];
-                        return `
-                            <div class="info-row">
-                                <div class="info-label">${c.id}</div>
-                                <div class="info-value">
-                                    <span class="badge" style="background-color: ${containerStatus.color};">
-                                        ${containerStatus.label}
-                                    </span>
-                                    <span class="text-muted ms-2">${c.currentLocation}</span>
-                                </div>
+                ${container ? `
+                    <div class="modal-body-section">
+                        <h6><i class="bi bi-box-seam"></i> Container Status</h6>
+                        <div class="info-row">
+                            <div class="info-label">Current Status</div>
+                            <div class="info-value">
+                                <span class="badge" style="background-color: ${mockData.containerStatuses[container.status].color};">
+                                    ${mockData.containerStatuses[container.status].label}
+                                </span>
                             </div>
-                        `;
-                    }).join('')}
-                </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Current Location</div>
+                            <div class="info-value"><i class="bi bi-geo-alt"></i> ${container.currentLocation}</div>
+                        </div>
+                        ${container.driverId ? `
+                            <div class="info-row">
+                                <div class="info-label">Driver</div>
+                                <div class="info-value">${dataQuery.getUserById(container.driverId)?.name || 'N/A'}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
 
                 ${order.notes ? `
                     <div class="modal-body-section">
@@ -623,6 +699,16 @@
                         <div class="alert alert-info mb-0">${order.notes}</div>
                     </div>
                 ` : ''}
+
+                <!-- Port Query Section -->
+                <div class="modal-body-section">
+                    <h6><i class="bi bi-globe"></i> Port Official Website Query</h6>
+                    <p class="text-muted small">Query container status directly from port terminal system</p>
+                    <button class="btn btn-outline-primary" onclick="queryPortStatus('${order.id}')">
+                        <i class="bi bi-search"></i> Query from ${port.name}
+                    </button>
+                    <div id="portQueryResult_${order.id}" class="mt-3"></div>
+                </div>
             `;
 
             const modal = new bootstrap.Modal(document.getElementById('orderModal'));
@@ -660,6 +746,126 @@
                 notification.showToast('Order is already at final status', 'info');
             }
         });
+
+        // 码头官网查询功能
+        async function queryPortStatus(orderId) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const resultDiv = document.getElementById(`portQueryResult_${orderId}`);
+
+            // 显示加载状态
+            resultDiv.innerHTML = `
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Querying...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Querying from port terminal system...</p>
+                </div>
+            `;
+
+            try {
+                // 调用码头API查询
+                const queryResult = await portAPI.queryContainerStatus(order.containerId, order.portId);
+
+                // 显示查询结果
+                resultDiv.innerHTML = portAPI.formatQueryResult(queryResult);
+
+                // 如果查询成功,显示同步按钮
+                if (queryResult.success) {
+                    resultDiv.innerHTML += `
+                        <div class="mt-3">
+                            <button class="btn btn-success" onclick="syncPortData('${orderId}', ${JSON.stringify(queryResult).replace(/"/g, '&quot;')})">
+                                <i class="bi bi-arrow-repeat"></i> Sync Data to System
+                            </button>
+                            <small class="text-muted ms-2">Update local container status with port data</small>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // 同步码头数据到系统
+        function syncPortData(orderId, queryResult) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            // 解析查询结果(如果是字符串)
+            const result = typeof queryResult === 'string' ? JSON.parse(queryResult) : queryResult;
+
+            // 同步数据
+            const syncResult = portAPI.syncContainerData(order.containerId, result);
+
+            if (syncResult.success) {
+                notification.showToast(
+                    `Container data synced successfully. ${syncResult.updates.length} updates applied.`,
+                    'success'
+                );
+
+                // 刷新订单显示
+                bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+                setTimeout(() => {
+                    displayOrders();
+                    showOrderDetail(orderId);
+                }, 300);
+            } else {
+                notification.showToast(`Sync failed: ${syncResult.message}`, 'error');
+            }
+        }
+
+        // 人为折扣编辑功能
+        function showManualDiscountEditor(orderId) {
+            const order = allOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const currentDiscount = (order.manualDiscount || 0) * 100;
+            const newDiscount = prompt(
+                `Enter manual discount percentage for ${order.orderNumber}\n\n` +
+                `Current manual discount: ${currentDiscount}%\n` +
+                `Base price: ${formatter.formatCurrency(order.basePrice)}\n` +
+                `Customer discount: ${(order.discount * 100).toFixed(0)}%\n\n` +
+                `Enter new manual discount (0-50):`,
+                currentDiscount.toFixed(0)
+            );
+
+            if (newDiscount === null) return; // 用户取消
+
+            const discountValue = parseFloat(newDiscount);
+
+            // 验证输入
+            if (isNaN(discountValue) || discountValue < 0 || discountValue > 50) {
+                notification.showToast('Invalid discount value. Must be between 0-50%', 'error');
+                return;
+            }
+
+            // 更新订单的人为折扣和最终价格
+            order.manualDiscount = discountValue / 100;
+
+            // 重新计算最终价格
+            const priceAfterCustomerDiscount = Math.round(order.basePrice * (1 - order.discount));
+            order.finalPrice = Math.round(priceAfterCustomerDiscount * (1 - order.manualDiscount));
+
+            // 更新对应的货柜数据
+            const container = dataQuery.getContainerById(order.containerId);
+            if (container) {
+                container.manualDiscount = order.manualDiscount;
+                container.finalPrice = order.finalPrice;
+            }
+
+            notification.showToast(`Manual discount updated to ${discountValue}%`, 'success');
+
+            // 关闭并重新打开模态框以刷新数据
+            bootstrap.Modal.getInstance(document.getElementById('orderModal')).hide();
+            setTimeout(() => showOrderDetail(orderId), 300);
+            displayOrders();
+        }
     </script>
 </body>
 </html>
